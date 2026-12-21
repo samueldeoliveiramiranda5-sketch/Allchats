@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Inefável Live</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Live">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b3122b'/%3E%3Cpath d='M18 44V20h7v24zm13 0V20h7l8 14V20h6v24h-7l-8-14v14z' fill='%23f2c66d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0a0b;--panel:#171112;--panel2:#1f1718;--line:#2e2224;--ink:#f3ecea;--mute:#a8999a;
+  --red:#d81f3c;--gold:#f2c66d;
+  --tw:#a970ff;--yt:#ff4057;--kk:#53fc18;--px:#32d3bf;
+  --fs:15px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.45 Inter,system-ui,sans-serif;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-rows:auto auto 1fr auto;height:100%}
+
+/* top bar */
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(90deg,#5a0d18,#1a0f11 60%);border-bottom:1px solid var(--line)}
+.brand{font:700 20px/1 "Space Grotesk",sans-serif;letter-spacing:.2px;white-space:nowrap}
+.brand b{color:var(--gold)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:4px}
+.dot{display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:99px;background:#0006;border:1px solid var(--line);font-size:12px;color:var(--mute)}
+.dot i{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
+.dot.ok i{background:#3ddc84}.dot.wait i{background:var(--gold);animation:blink 1s infinite}.dot.err i{background:var(--red)}
+@keyframes blink{50%{opacity:.3}}
+.sp{flex:1}
+.ib{height:40px;min-width:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0005;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+.ib:hover{border-color:#5b4447}.ib.on{background:var(--red);border-color:var(--red)}
+.ib svg{width:18px;height:18px}
+
+/* goal */
+.goal{display:none;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);gap:12px;align-items:center}
+.goal.show{display:flex}
+.goal .lab{font-size:13px;color:var(--mute);white-space:nowrap}
+.goal .lab b{color:var(--px);font:700 17px "Space Grotesk";margin-left:4px}
+.bar{flex:1;height:10px;border-radius:99px;background:#2a1f21;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--px),var(--gold));transition:width .6s}
+
+/* main */
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);min-height:0}
+section{display:flex;flex-direction:column;min-height:0}
+section+section{border-left:1px solid var(--line);background:var(--panel)}
+.sh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.sh h2{margin:0;font:600 14px "Space Grotesk";color:var(--ink)}
+.chips{display:flex;gap:6px;margin-left:auto}
+.chip{height:30px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:12px;color:var(--mute)}
+.chip[aria-pressed=true]{color:var(--ink);border-color:currentColor}
+.chip.tw[aria-pressed=true]{color:var(--tw)}.chip.yt[aria-pressed=true]{color:var(--yt)}.chip.kk[aria-pressed=true]{color:var(--kk)}
+.list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 0 10px}
+.empty{color:var(--mute);padding:24px 16px;font-size:14px}
+
+.m{padding:4px 12px;display:flex;gap:8px;align-items:flex-start;word-wrap:break-word;overflow-wrap:anywhere}
+.m:hover{background:#ffffff06}
+.m.hl{background:#d81f3c1c;box-shadow:inset 3px 0 var(--red)}
+.tag{flex:none;margin-top:3px;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font:700 11px "Space Grotesk";color:#000}
+.tag.tw{background:var(--tw)}.tag.yt{background:var(--yt)}.tag.kk{background:var(--kk)}.tag.px{background:var(--px)}
+.body{flex:1}
+.who{font-weight:600;margin-right:6px}
+.bdg{display:inline-block;font-size:10px;font-weight:600;padding:1px 5px;border-radius:4px;margin-right:4px;vertical-align:1px;background:#ffffff1c;color:var(--mute)}
+.bdg.mod{background:#00ad03;color:#fff}.bdg.own{background:var(--red);color:#fff}.bdg.sub{background:#6e4cc9;color:#fff}.bdg.vip{background:#e005b9;color:#fff}
+.em{height:1.6em;vertical-align:middle;margin:-2px 1px}
+.t{color:var(--mute);font-size:11px;margin-left:6px}
+
+.e{margin:8px 10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--c,#777);animation:pop .35s ease-out}
+.e.tw{--c:var(--tw)}.e.yt{--c:var(--yt)}.e.kk{--c:var(--kk)}.e.px{--c:var(--px)}
+.e .k{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.e .k b{color:var(--c);font-weight:600}
+.e .u{font:700 16px "Space Grotesk";margin-top:3px}
+.e .amt{color:var(--gold);margin-left:6px}
+.e .msg{margin-top:4px;color:#e8dcda}
+@keyframes pop{from{transform:translateY(-6px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.more{position:sticky;bottom:8px;margin:0 auto;display:none;padding:8px 14px;border-radius:99px;border:0;background:var(--red);color:#fff;font-size:13px;box-shadow:0 6px 20px #0008}
+.more.show{display:block}
+
+/* tabs (phone) */
+nav.tabs{display:none}
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr)}
+  section+section{border-left:0}
+  main[data-tab=chat] #evs,main[data-tab=evs] #chat{display:none}
+  nav.tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:var(--panel)}
+  nav.tabs button{height:52px;border:0;background:transparent;color:var(--mute);font-weight:600}
+  nav.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 3px var(--red)}
+  .dot span{display:none}
+  .brand{font-size:17px}
+  .ib .lbl{display:none}
+}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;line-height:18px}
+.badge:empty{display:none}
+
+/* settings */
+dialog{width:min(640px,100vw);max-height:100%;margin:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#000b}
+@media (max-width:640px){dialog{border-radius:0;height:100%;max-height:100%;width:100vw;max-width:100vw}}
+.dh{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+.dh h2{margin:0;font:700 20px "Space Grotesk"}
+.db{padding:4px 16px 20px}
+fieldset{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;margin:14px 0;padding:10px 14px 14px}
+fieldset.tw{--c:var(--tw)}fieldset.yt{--c:var(--yt)}fieldset.kk{--c:var(--kk)}fieldset.px{--c:var(--px)}fieldset.gn{--c:var(--gold)}
+legend{font:700 15px "Space Grotesk";padding:0 6px}
+label{display:block;margin-top:10px;font-size:13px;color:var(--mute)}
+input[type=text],input[type=password],input[type=number],textarea{width:100%;margin-top:4px;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0e0a0b;font-size:16px}
+textarea{height:84px;padding:10px 12px;resize:vertical;font:13px/1.4 ui-monospace,monospace}
+input:focus,button:focus-visible,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.help{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.help a{color:var(--gold)}
+.st{font-size:12.5px;margin-top:8px;color:var(--gold)}
+.pri{height:46px;padding:0 18px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:600}
+.sec{height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">Inefável <b>Live</b></div>
+    <div class="dots" id="dots"></div>
+    <div class="sp"></div>
+    <button class="ib" id="bSound" title="Som dos alertas" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span class="lbl">Som</span></button>
+    <button class="ib" id="bTest" title="Mostrar mensagens de teste"><span>Teste</span></button>
+    <button class="ib" id="bSet" title="Configurar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Configurar</span></button>
+  </header>
+
+  <div class="goal" id="goal">
+    <div class="lab">Pix na live<b id="pixTotal">R$ 0,00</b></div>
+    <div class="bar"><i id="pixBar"></i></div>
+    <div class="lab" id="pixGoalLab"></div>
+  </div>
+
+  <main id="main" data-tab="chat">
+    <section id="chat">
+      <div class="sh"><h2>Chat</h2>
+        <div class="chips">
+          <button class="chip tw" data-f="tw" aria-pressed="true">Twitch</button>
+          <button class="chip yt" data-f="yt" aria-pressed="true">YouTube</button>
+          <button class="chip kk" data-f="kk" aria-pressed="true">Kick</button>
+        </div>
+      </div>
+      <div class="list" id="chatList"><div class="empty" id="chatEmpty">O chat aparece aqui assim que alguém escrever. Toque em Teste para ver como fica.</div>
+        <button class="more" id="chatMore">Novas mensagens</button></div>
+    </section>
+    <section id="evs">
+      <div class="sh"><h2>Alertas</h2><span id="evCount"></span></div>
+      <div class="list" id="evList"><div class="empty" id="evEmpty">Pix, subs, membros, Super Chats, bits e raids aparecem aqui.</div></div>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="chat" aria-selected="true">Chat<span class="badge" id="bdgChat"></span></button>
+    <button role="tab" data-tab="evs" aria-selected="false">Alertas<span class="badge" id="bdgEvs"></span></button>
+  </nav>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <div class="dh"><h2>Configurar</h2><div class="sp"></div><button class="sec" value="cancel" formnovalidate>Fechar</button></div>
+    <div class="db">
+      <p class="help">Fica salvo só neste aparelho. No celular e no PC você configura uma vez em cada um, ou usa "Levar para outro aparelho" lá embaixo.</p>
+
+      <fieldset class="tw"><legend>Twitch</legend>
+        <label>Canal<input type="text" id="twChannel" placeholder="inefavel1" autocomplete="off" autocapitalize="off"></label>
+        <p class="help">Não precisa de senha nem chave. Chat, subs, subs de presente, bits e raids.</p>
+        <div class="st" id="stTw"></div>
+      </fieldset>
+
+      <fieldset class="yt"><legend>YouTube</legend>
+        <label>Chave da API do YouTube<input type="password" id="ytKey" placeholder="AIza..." autocomplete="off"></label>
+        <label>Canal (@)<input type="text" id="ytHandle" placeholder="@Inefavelol" autocomplete="off" autocapitalize="off"></label>
+        <label>Link da live (opcional, se não achar sozinho)<input type="text" id="ytVideo" placeholder="https://youtube.com/live/..." autocomplete="off" autocapitalize="off"></label>
+        <div class="row">
+          <label>Buscar mensagens a cada (segundos)<input type="number" id="ytEvery" min="5" max="60" step="1" placeholder="15"></label>
+          <label class="chk" style="margin-top:28px"><input type="checkbox" id="ytHere"> Ler o YouTube neste aparelho</label>
+        </div>
+        <p class="help">O Google dá 10.000 pontos por dia, e cada busca do chat gasta 5. A cada 15 segundos dá umas 8 horas de live em um aparelho. Se o PC e o celular estiverem abertos juntos, deixe o YouTube ligado só em um deles. Chave: <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">ative a YouTube Data API v3</a> e crie uma "Chave de API" em Credenciais.</p>
+        <div class="st" id="stYt"></div>
+      </fieldset>
+
+      <fieldset class="kk"><legend>Kick</legend>
+        <label>Canal<input type="text" id="kkSlug" placeholder="seu canal na Kick" autocomplete="off" autocapitalize="off"></label>
+        <label>Número do chat (chatroom id)<input type="text" id="kkRoom" inputmode="numeric" placeholder="o app tenta achar sozinho" autocomplete="off"></label>
+        <p class="help">Se o app não achar o número sozinho: abra <span id="kkApi">kick.com/api/v2/channels/SEU_CANAL</span> no navegador e copie o número que vem depois de <code>"chatroom":{"id":</code>.</p>
+        <div class="st" id="stKk"></div>
+      </fieldset>
+
+      <fieldset class="px"><legend>Pix (PixGG)</legend>
+        <label>Link do widget de alertas do PixGG<input type="password" id="pxLink" placeholder="https://api.pixgg.com/?apikey=..." autocomplete="off"></label>
+        <p class="help">É o mesmo link que você coloca no OBS como fonte de navegador para os alertas do PixGG. Quem tem esse link vê seus Pix, então não mande para ninguém.</p>
+        <div class="st" id="stPx"></div>
+      </fieldset>
+
+      <fieldset class="gn"><legend>Tela</legend>
+        <div class="row">
+          <label>Meta de Pix da live (R$)<input type="number" id="pixGoal" min="0" step="10" placeholder="900"></label>
+          <label>Tamanho da letra<input type="number" id="fontSize" min="12" max="26" step="1" placeholder="15"></label>
+        </div>
+        <label>Destacar mensagens com estas palavras (separe por vírgula)<input type="text" id="hlWords" placeholder="inefavel, samuel" autocomplete="off"></label>
+        <label class="chk" style="margin-top:12px"><input type="checkbox" id="keepAwake"> Manter a tela ligada</label>
+        <div class="row" style="margin-top:12px"><button type="button" class="sec" id="bZero">Zerar o total de Pix</button><button type="button" class="sec" id="bClear">Limpar a tela</button></div>
+      </fieldset>
+
+      <fieldset class="gn"><legend>Levar para outro aparelho</legend>
+        <p class="help">Copie o código aqui, mande para você mesmo e cole no outro aparelho. Ele leva suas chaves, então não mande para ninguém.</p>
+        <div class="row" style="margin-top:8px"><button type="button" class="sec" id="bExport">Copiar código</button><button type="button" class="sec" id="bImport">Colar código</button></div>
+        <textarea id="xfer" placeholder="Cole o código aqui e toque em Colar código" style="margin-top:10px"></textarea>
+      </fieldset>
+
+      <div class="row"><button class="pri" value="save" id="bSave">Salvar e conectar</button></div>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<!-- Núcleo: funções sem tela, testáveis -->
+<script id="core">
+var Core = (function(){
+  function unescTag(v){ return v.replace(/\\(.)/g,function(_,c){return c==='s'?' ':c==='n'?'\n':c==='r'?'\r':c===':'?';':c;}).replace(/\\$/,''); }
+  function parseIRC(line){
+    var o={tags:{},prefix:'',command:'',params:[],trailing:''}, i=0;
+    if(line[0]==='@'){ var sp=line.indexOf(' '); line.slice(1,sp).split(';').forEach(function(kv){var e=kv.indexOf('=');var k=e<0?kv:kv.slice(0,e);o.tags[k]=e<0?'':unescTag(kv.slice(e+1));}); line=line.slice(sp+1); }
+    if(line[0]===':'){ var sp2=line.indexOf(' '); o.prefix=line.slice(1,sp2); line=line.slice(sp2+1); }
+    var ti=line.indexOf(' :'); var head=ti<0?line:line.slice(0,ti); if(ti>=0)o.trailing=line.slice(ti+2);
+    var parts=head.split(' ').filter(Boolean); o.command=parts.shift()||''; o.params=parts;
+    if(o.trailing.charCodeAt(0)===1 && /^\u0001ACTION /.test(o.trailing)) { o.action=true; o.trailing=o.trailing.slice(8).replace(/\u0001$/,''); }
+    return o;
+  }
+  // Twitch emotes tag -> partes [{t:'texto'}|{img,alt}]
+  function twitchParts(text, emotes){
+    var cps=Array.from(text); if(!emotes) return [{t:text}];
+    var r=[]; emotes.split('/').forEach(function(g){var c=g.indexOf(':');if(c<0)return;var id=g.slice(0,c);g.slice(c+1).split(',').forEach(function(rg){var p=rg.split('-');r.push({id:id,s:+p[0],e:+p[1]});});});
+    r.sort(function(a,b){return a.s-b.s;});
+    var out=[],pos=0; r.forEach(function(x){ if(x.s<pos)return; if(x.s>pos)out.push({t:cps.slice(pos,x.s).join('')}); out.push({img:'https://static-cdn.jtvnw.net/emoticons/v2/'+x.id+'/default/dark/2.0',alt:cps.slice(x.s,x.e+1).join('')}); pos=x.e+1; });
+    if(pos<cps.length) out.push({t:cps.slice(pos).join('')});
+    return out;
+  }
+  function twitchBadges(tag){
+    var b=[]; (tag||'').split(',').forEach(function(x){var n=x.split('/')[0];
+      if(n==='broadcaster')b.push(['own','Streamer']);else if(n==='moderator')b.push(['mod','Mod']);else if(n==='vip')b.push(['vip','VIP']);else if(n==='subscriber'||n==='founder')b.push(['sub','Sub']);});
+    return b;
+  }
+  var TW_KIND={sub:'Sub novo',resub:'Resub',subgift:'Sub de presente',submysterygift:'Subs de presente',giftpaidupgrade:'Continuou o sub',anongiftpaidupgrade:'Continuou o sub',primepaidupgrade:'Trocou o Prime por sub',raid:'Raid',bitsbadgetier:'Bits',announcement:'Anúncio',communitypayforward:'Passou o presente adiante',standardpayforward:'Passou o presente adiante',viewermilestone:'Sequência de lives'};
+  // Converte uma linha de IRC da Twitch em {chat} ou {event}
+  function twitchMap(o){
+    var t=o.tags, user=t['display-name']||(o.prefix.split('!')[0])||'';
+    if(o.command==='PRIVMSG'){
+      var chat={src:'tw',id:t.id,user:user,color:t.color||'',badges:twitchBadges(t.badges),parts:twitchParts(o.trailing,t.emotes),text:o.trailing,ts:+t['tmi-sent-ts']||Date.now()};
+      if(t.bits){ return {chat:chat,event:{src:'tw',id:'b'+t.id,kind:'Bits',user:user,amount:t.bits+' bits',text:o.trailing,ts:chat.ts}}; }
+      return {chat:chat};
+    }
+    if(o.command==='USERNOTICE'){
+      var id=t['msg-id']; if(id==='announcement') return {chat:{src:'tw',id:t.id,user:user,color:t.color||'',badges:[['own','Anúncio']],parts:twitchParts(o.trailing,t.emotes),text:o.trailing,ts:+t['tmi-sent-ts']||Date.now()}};
+      var kind=TW_KIND[id]||id, amount='';
+      if(id==='sub'||id==='resub'){ var p=t['msg-param-sub-plan']; amount=p==='Prime'?'Prime':p==='2000'?'Tier 2':p==='3000'?'Tier 3':'Tier 1'; var mo=t['msg-param-cumulative-months']; if(mo&&+mo>1) amount+=' · '+mo+' meses'; }
+      if(id==='subgift') amount='para '+(t['msg-param-recipient-display-name']||'');
+      if(id==='submysterygift') amount=(t['msg-param-mass-gift-count']||'')+' subs';
+      if(id==='raid') amount=(t['msg-param-viewerCount']||'?')+' pessoas';
+      return {event:{src:'tw',id:t.id,kind:kind,user:user||t['msg-param-displayName']||'',amount:amount,text:o.trailing||t['system-msg']||'',sys:t['system-msg']||'',ts:+t['tmi-sent-ts']||Date.now(),noisy:id==='subgift'&&!!t['msg-param-origin-id']}};
+    }
+    return null;
+  }
+  // Kick: "[emote:123:nome]" -> partes
+  function kickParts(s){
+    var out=[],re=/\[emote:(\d+):([^\]]*)\]/g,m,last=0; s=s||'';
+    while((m=re.exec(s))){ if(m.index>last)out.push({t:s.slice(last,m.index)}); out.push({img:'https://files.kick.com/emotes/'+m[1]+'/fullsize',alt:m[2]}); last=re.lastIndex; }
+    if(last<s.length)out.push({t:s.slice(last)}); return out;
+  }
+  function kickMap(ev,d){
+    if(!d||typeof d!=='object') return null;
+    var name=String(ev).replace(/^App\\Events\\/,'');
+    if(name==='ChatMessageEvent'){
+      var s=d.sender||{},idn=s.identity||{},b=[];
+      (idn.badges||[]).forEach(function(x){var ty=x.type;if(ty==='broadcaster')b.push(['own','Streamer']);else if(ty==='moderator')b.push(['mod','Mod']);else if(ty==='vip')b.push(['vip','VIP']);else if(ty==='subscriber'||ty==='founder'||ty==='og')b.push(['sub',ty==='og'?'OG':'Sub']);});
+      return {chat:{src:'kk',id:d.id,user:s.username||'',color:idn.color||'',badges:b,parts:kickParts(d.content),text:d.content||'',ts:Date.parse(d.created_at)||Date.now()}};
+    }
+    if(name==='SubscriptionEvent') return {event:{src:'kk',id:'ks'+(d.username||'')+(d.months||''),kind:'Sub',user:d.username||'',amount:d.months>1?d.months+' meses':'',text:'',ts:Date.now()}};
+    if(name==='GiftedSubscriptionsEvent'){ var g=d.gifted_usernames||[]; return {event:{src:'kk',id:'kg'+(d.gifter_username||'')+g.join(','),kind:'Subs de presente',user:d.gifter_username||'Anônimo',amount:g.length+' subs',text:g.length?('Para '+g.slice(0,8).join(', ')+(g.length>8?'…':'')):'',ts:Date.now()}}; }
+    if(name==='StreamHostEvent') return {event:{src:'kk',id:'kh'+(d.host_username||'')+(d.number_viewers||''),kind:'Host',user:d.host_username||'',amount:(d.number_viewers||'?')+' pessoas',text:d.optional_message||'',ts:Date.now()}};
+    if(/Kick|Gift|Tip|Donat/i.test(name)){
+      var who=(d.sender&&(d.sender.username||d.sender.name))||d.username||d.gifter_username||'', amt=(d.gift&&(d.gift.amount||d.gift.name))||d.amount||'';
+      return {event:{src:'kk',id:'kx'+name+JSON.stringify(d).length+who,kind:name.replace(/Event$/,'').replace(/([a-z])([A-Z])/g,'$1 $2'),user:who,amount:amt?String(amt):'',text:d.message||'',ts:Date.now()}};
+    }
+    return null;
+  }
+  function brl(n){ return 'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function money(v){ if(typeof v==='number')return v; var s=String(v||'').replace(/[^\d,.-]/g,''); if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.'); var n=parseFloat(s); return isFinite(n)?n:0; }
+  function pixKey(link){ var m=String(link||'').match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); if(m)return m[0]; m=String(link||'').match(/apikey=([^&\s#]+)/i); return m?decodeURIComponent(m[1]):String(link||'').trim(); }
+  function pixMap(ev,d){
+    if(ev!=='messages') return [];
+    var arr=Array.isArray(d)?d:[d], out=[];
+    arr.forEach(function(x){ if(typeof x==='string'){try{x=JSON.parse(x);}catch(e){return;}} if(!x||typeof x!=='object')return;
+      var g=function(){for(var i=0;i<arguments.length;i++){var k=arguments[i];if(x[k]!=null&&x[k]!=='')return x[k];}return '';};
+      var val=money(g('TotalAmount','totalAmount','Amount','amount','Value','value'));
+      out.push({src:'px',id:'px'+(g('TransactionId','transactionId','TransactionPublicId','transactionPublicId','Id','id')||JSON.stringify(x)),kind:'Pix',user:g('DonatorNickname','donatorNickname','DonatorUsername','donatorUsername','Name','name')||'Anônimo',value:val,amount:brl(val),text:g('DonatorMessage','donatorMessage','Message','message'),ts:Date.now()});
+    });
+    return out;
+  }
+  function ytVideoId(s){ s=String(s||''); var m=s.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/); if(m)return m[1]; return /^[\w-]{11}$/.test(s.trim())?s.trim():''; }
+  function ytMap(it){
+    var sn=it.snippet||{},a=it.authorDetails||{},ty=sn.type,user=a.displayName||'',b=[];
+    if(a.isChatOwner)b.push(['own','Streamer']);if(a.isChatModerator)b.push(['mod','Mod']);if(a.isChatSponsor)b.push(['sub','Membro']);
+    var ts=Date.parse(sn.publishedAt)||Date.now();
+    if(ty==='textMessageEvent'){ var tx=(sn.textMessageDetails&&sn.textMessageDetails.messageText)||sn.displayMessage||''; return {chat:{src:'yt',id:it.id,user:user,color:'',badges:b,parts:[{t:tx}],text:tx,ts:ts}}; }
+    var E=function(kind,amount,text){return {event:{src:'yt',id:it.id,kind:kind,user:user,amount:amount||'',text:text||'',ts:ts}};};
+    if(ty==='superChatEvent'){var s=sn.superChatDetails||{};return E('Super Chat',s.amountDisplayString,s.userComment);}
+    if(ty==='superStickerEvent'){var s2=sn.superStickerDetails||{};return E('Super Sticker',s2.amountDisplayString,(s2.superStickerMetadata&&s2.superStickerMetadata.altText)||'');}
+    if(ty==='newSponsorEvent'){var n=sn.newSponsorDetails||{};return E(n.isUpgrade?'Subiu de nível':'Membro novo',n.memberLevelName,'');}
+    if(ty==='memberMilestoneChatEvent'){var mm=sn.memberMilestoneChatDetails||{};return E('Membro há '+(mm.memberMonth||'?')+' meses',mm.memberLevelName,mm.userComment);}
+    if(ty==='membershipGiftingEvent'){var mg=sn.membershipGiftingDetails||{};return E('Deu assinaturas',(mg.giftMembershipsCount||'?')+' de presente',mg.giftMembershipsLevelName||'');}
+    if(ty==='giftMembershipReceivedEvent'||ty==='tombstone'||ty==='chatEndedEvent'||ty==='messageDeletedEvent'||ty==='userBannedEvent'||ty==='sponsorOnlyModeStartedEvent'||ty==='sponsorOnlyModeEndedEvent') return null;
+    if(sn.displayMessage) return E(ty.replace(/Event$/,''),'',sn.displayMessage);
+    return null;
+  }
+  return {parseIRC:parseIRC,twitchMap:twitchMap,twitchParts:twitchParts,kickMap:kickMap,kickParts:kickParts,pixMap:pixMap,pixKey:pixKey,ytMap:ytMap,ytVideoId:ytVideoId,money:money,brl:brl};
+})();
+if(typeof module!=='undefined') module.exports=Core;
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEF={twChannel:'inefavel1',ytKey:'',ytHandle:'@Inefavelol',ytVideo:'',ytEvery:15,ytHere:true,kkSlug:'',kkRoom:'',kkChan:'',pxLink:'',pixGoal:900,fontSize:15,hlWords:'',keepAwake:true};
+let S=Object.assign({},DEF,LS.get('lc.settings',{}));
+const SRC={tw:'Twitch',yt:'YouTube',kk:'Kick',px:'Pix'};
+const LETTER={tw:'T',yt:'Y',kk:'K',px:'$'};
+const MAXC=500,MAXE=200;
+const seen=new Set();
+const filt=LS.get('lc.filter',{tw:true,yt:true,kk:true});
+let pix=LS.get('lc.pix',{day:'',total:0});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+if(pix.day!==today()) pix={day:today(),total:0};
+
+/* ---------- status ---------- */
+const status={};
+function setStatus(k,st,txt){status[k]={st,txt};drawDots();const el=$('st'+k[0].toUpperCase()+k[1]);if(el)el.textContent=txt||''}
+function drawDots(){
+  $('dots').innerHTML='';
+  for(const k of ['tw','yt','kk','px']){const s=status[k];if(!s)continue;
+    const d=document.createElement('button');d.className='dot '+(s.st||'');d.title=SRC[k]+': '+(s.txt||'');
+    d.innerHTML='<i></i><span></span>';d.querySelector('span').textContent=SRC[k];d.onclick=()=>openSet();$('dots').append(d)}
+}
+
+/* ---------- render ---------- */
+const chatList=$('chatList'),evList=$('evList');
+let stick=true,unseenC=0,unseenE=0;
+function atBottom(el){return el.scrollHeight-el.scrollTop-el.clientHeight<60}
+chatList.addEventListener('scroll',()=>{stick=atBottom(chatList);if(stick)$('chatMore').classList.remove('show')});
+$('chatMore').onclick=()=>{chatList.scrollTop=chatList.scrollHeight;stick=true;$('chatMore').classList.remove('show')};
+function hm(ts){const d=new Date(ts);return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')}
+function hlRe(){const w=String(S.hlWords||'').split(',').map(s=>s.trim()).filter(Boolean);return w.length?new RegExp(w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'i'):null}
+let HL=hlRe();
+function safeColor(c){return /^#[0-9a-f]{3,8}$/i.test(c||'')?c:''}
+const PAL=['#ff7a7a','#ffb86b','#f2c66d','#7ee08a','#6bd6ff','#a98bff','#ff8bd1','#8bffe0'];
+function nameColor(n){let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))|0;return PAL[Math.abs(h)%PAL.length]}
+
+function addChat(m){
+  const key=m.src+':'+(m.id||m.user+m.text+m.ts);if(seen.has(key))return;seen.add(key);
+  $('chatEmpty')?.remove();
+  const row=document.createElement('div');row.className='m';row.dataset.src=m.src;
+  if(!filt[m.src])row.style.display='none';
+  if(HL&&HL.test(m.text||''))row.classList.add('hl');
+  const tag=document.createElement('span');tag.className='tag '+m.src;tag.textContent=LETTER[m.src];tag.title=SRC[m.src];
+  const body=document.createElement('div');body.className='body';
+  for(const [c,t] of (m.badges||[])){const b=document.createElement('span');b.className='bdg '+c;b.textContent=t;body.append(b)}
+  const who=document.createElement('span');who.className='who';who.textContent=m.user;who.style.color=safeColor(m.color)||nameColor(m.user||'?');body.append(who);
+  for(const p of (m.parts||[{t:m.text}])){
+    if(p.img){const i=document.createElement('img');i.className='em';i.src=p.img;i.alt=p.alt;i.title=p.alt;i.loading='lazy';i.onerror=()=>i.replaceWith(document.createTextNode(p.alt));body.append(i)}
+    else body.append(document.createTextNode(p.t))}
+  const t=document.createElement('span');t.className='t';t.textContent=hm(m.ts||Date.now());body.append(t);
+  row.append(tag,body);
+  chatList.insertBefore(row,$('chatMore'));
+  const rows=chatList.querySelectorAll('.m');if(rows.length>MAXC)rows[0].remove();
+  if(stick)chatList.scrollTop=chatList.scrollHeight;else $('chatMore').classList.add('show');
+  if(isPhone()&&$('main').dataset.tab!=='chat'){unseenC++;$('bdgChat').textContent=unseenC>99?'99+':unseenC}
+}
+
+function addEvent(e,quiet){
+  const key=e.src+':'+(e.id||e.kind+e.user+e.amount);if(seen.has(key))return;seen.add(key);
+  if(e.noisy)return;
+  $('evEmpty')?.remove();
+  const box=document.createElement('div');box.className='e '+e.src;
+  const k=document.createElement('div');k.className='k';
+  const kb=document.createElement('b');kb.textContent=e.kind;const ks=document.createElement('span');ks.textContent=SRC[e.src]+' · '+hm(e.ts||Date.now());
+  k.append(kb,ks);
+  const u=document.createElement('div');u.className='u';u.textContent=e.user||'Anônimo';
+  if(e.amount){const a=document.createElement('span');a.className='amt';a.textContent=e.amount;u.append(a)}
+  box.append(k,u);
+  if(e.text){const m=document.createElement('div');m.className='msg';m.textContent=e.text;box.append(m)}
+  evList.prepend(box);
+  const all=evList.querySelectorAll('.e');if(all.length>MAXE)all[all.length-1].remove();
+  $('evCount').textContent=all.length+(all.length===1?' alerta':' alertas');
+  if(e.src==='px'&&e.value){pix.total+=e.value;pix.day=today();LS.set('lc.pix',pix);drawGoal()}
+  if(!quiet)beep(e.src);
+  if(isPhone()&&$('main').dataset.tab!=='evs'){unseenE++;$('bdgEvs').textContent=unseenE}
+}
+function drawGoal(){
+  const g=+S.pixGoal||0;$('goal').classList.toggle('show',!!(S.pxLink||g||pix.total));
+  $('pixTotal').textContent=Core.brl(pix.total);
+  $('pixBar').style.width=g?Math.min(100,pix.total/g*100)+'%':'0';
+  $('pixGoalLab').textContent=g?'Meta '+Core.brl(g):'';
+}
+
+/* ---------- som ---------- */
+let ac=null,soundOn=LS.get('lc.sound',false);
+function syncSound(){$('bSound').classList.toggle('on',soundOn);$('bSound').setAttribute('aria-pressed',soundOn)}
+$('bSound').onclick=()=>{soundOn=!soundOn;LS.set('lc.sound',soundOn);syncSound();if(soundOn){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();beep('px')}catch(e){}}};
+function beep(src){
+  if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const notes=src==='px'?[880,1320]:src==='yt'?[660,990]:[523,784];
+  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.12;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.start(t);o.stop(t+.3)})}catch(e){}
+}
+
+/* ---------- conexões ---------- */
+function backoff(n){return Math.min(30000,1500*Math.pow(1.7,n))}
+
+// Twitch (chat anônimo)
+let tw={ws:null,n:0,timer:null,gen:0};
+function twConnect(){
+  clearTimeout(tw.timer);const gen=++tw.gen;try{tw.ws&&tw.ws.close()}catch(e){}
+  const ch=String(S.twChannel||'').trim().toLowerCase().replace(/^#/,'').replace(/.*twitch\.tv\//,'').replace(/\/.*/,'');
+  if(!ch){setStatus('tw','','Sem canal');return}
+  setStatus('tw','wait','Conectando em #'+ch+'…');
+  const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');tw.ws=ws;
+  ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');ws.send('PASS SCHMOOPIIE');ws.send('NICK justinfan'+(10000+Math.floor(Math.random()*80000)));ws.send('JOIN #'+ch)};
+  ws.onmessage=ev=>{for(const line of String(ev.data).split('\r\n')){if(!line)continue;
+    if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');continue}
+    const o=Core.parseIRC(line);
+    if(o.command==='ROOMSTATE'||o.command==='366'){tw.n=0;setStatus('tw','ok','Conectado em #'+ch);continue}
+    if(o.command==='RECONNECT'){ws.close();continue}
+    if(o.command==='NOTICE'&&/login|authentication/i.test(o.trailing)){setStatus('tw','err',o.trailing);continue}
+    const r=Core.twitchMap(o);if(!r)continue;if(r.chat)addChat(r.chat);if(r.event)addEvent(r.event)}};
+  ws.onclose=()=>{if(gen!==tw.gen)return;setStatus('tw','wait','Caiu, reconectando…');tw.timer=setTimeout(twConnect,backoff(tw.n++))};
+  ws.onerror=()=>{};
+}
+
+// Cliente Pusher simples (Kick e PixGG)
+function pusher(name,url,channels,onEvent){
+  const P={ws:null,n:0,timer:null,ping:null,gen:0,stop(){this.gen++;clearTimeout(this.timer);clearInterval(this.ping);try{this.ws&&this.ws.close()}catch(e){}}};
+  P.start=function(){
+    const gen=++P.gen;clearTimeout(P.timer);clearInterval(P.ping);
+    setStatus(name,'wait','Conectando…');
+    const ws=new WebSocket(url);P.ws=ws;let ok=0;
+    ws.onmessage=ev=>{let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
+      let d=msg.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){}}if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){}}
+      if(msg.event==='pusher:connection_established'){for(const c of channels)ws.send(JSON.stringify({event:'pusher:subscribe',data:{auth:'',channel:c}}));return}
+      if(msg.event==='pusher:ping'){ws.send(JSON.stringify({event:'pusher:pong',data:{}}));return}
+      if(msg.event==='pusher_internal:subscription_succeeded'){if(!ok++){P.n=0;setStatus(name,'ok','Conectado')}return}
+      if(msg.event==='pusher:error'){setStatus(name,'err','Erro: '+((d&&d.message)||'desconhecido'));return}
+      if(String(msg.event).startsWith('pusher'))return;
+      onEvent(msg.event,d,msg.channel)};
+    ws.onopen=()=>{P.ping=setInterval(()=>{try{ws.send(JSON.stringify({event:'pusher:ping',data:{}}))}catch(e){}},90000)};
+    ws.onclose=()=>{clearInterval(P.ping);if(gen!==P.gen)return;setStatus(name,'wait','Caiu, reconectando…');P.timer=setTimeout(P.start,backoff(P.n++))};
+  };
+  P.start();return P;
+}
+
+// Kick
+let kk=null;
+async function kkConnect(){
+  kk&&kk.stop();kk=null;
+  const slug=String(S.kkSlug||'').trim().toLowerCase().replace(/.*kick\.com\//,'').replace(/\/.*/,'');
+  $('kkApi').textContent='kick.com/api/v2/channels/'+(slug||'SEU_CANAL');
+  if(!slug&&!S.kkRoom){setStatus('kk','','Sem canal');return}
+  if(!S.kkRoom&&slug){
+    setStatus('kk','wait','Procurando o número do chat…');
+    try{const r=await fetch('https://kick.com/api/v2/channels/'+encodeURIComponent(slug),{headers:{Accept:'application/json'}});const j=await r.json();
+      if(j&&j.chatroom&&j.chatroom.id){S.kkRoom=String(j.chatroom.id);S.kkChan=String(j.id||'');LS.set('lc.settings',S)}}catch(e){}
+    if(!S.kkRoom){setStatus('kk','err','Não achei o número do chat sozinho. Cole o número em Configurar.');return}
+  }
+  const id=String(S.kkRoom).replace(/\D/g,'');
+  const ch=['chatrooms.'+id+'.v2','chatrooms.'+id,'chatroom_'+id];if(S.kkChan)ch.push('channel.'+S.kkChan,'channel_'+S.kkChan);
+  kk=pusher('kk','wss://ws-us2.pusher.com/app/32cbd69e4b950bf97679?protocol=7&client=js&version=8.4.0&flash=false',ch,(ev,d)=>{
+    const r=Core.kickMap(ev,d);if(!r)return;if(r.chat)addChat(r.chat);if(r.event)addEvent(r.event)});
+}
+
+// PixGG
+let px=null;
+function pxConnect(){
+  px&&px.stop();px=null;
+  if(!S.pxLink){setStatus('px','','Sem link');return}
+  const key=Core.pixKey(S.pxLink);
+  px=pusher('px','wss://ws-mt1.pusher.com/app/787e05d557a8480c3ee7?protocol=7&client=js&version=7.2.0&flash=false',[key],(ev,d)=>{
+    for(const e of Core.pixMap(ev,d))addEvent(e)});
+}
+
+// YouTube
+let yt={gen:0,timer:null};
+const YT='https://www.googleapis.com/youtube/v3/';
+async function ytGet(path,params){
+  const u=new URL(YT+path);for(const k in params)u.searchParams.set(k,params[k]);u.searchParams.set('key',S.ytKey.trim());
+  const r=await fetch(u);const j=await r.json().catch(()=>({}));
+  if(!r.ok){const re=(j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||'';const e=new Error((j.error&&j.error.message)||('HTTP '+r.status));e.reason=re;throw e}
+  return j;
+}
+function ytErr(e){
+  if(/quota/i.test(e.reason||e.message))return 'A cota do dia do YouTube acabou. Ela volta à meia-noite do horário do Pacífico (5h no Brasil).';
+  if(/keyInvalid|API key not valid/i.test(e.reason+e.message))return 'A chave do YouTube não funcionou. Confira se copiou inteira.';
+  if(/accessNotConfigured|has not been used|disabled/i.test(e.reason+e.message))return 'Falta ativar a YouTube Data API v3 no projeto da chave.';
+  return 'Erro do YouTube: '+e.message;
+}
+async function ytConnect(){
+  const gen=++yt.gen;clearTimeout(yt.timer);
+  if(!S.ytKey){setStatus('yt','','Sem chave');return}
+  if(!S.ytHere){setStatus('yt','','Desligado neste aparelho');return}
+  const alive=()=>gen===yt.gen;
+  let chatId='',page='',first=true;
+  async function find(){
+    if(!alive())return;
+    try{
+      let vid=Core.ytVideoId(S.ytVideo);
+      if(!vid){
+        let cid=LS.get('lc.ytcid',{})[S.ytHandle];
+        if(!cid){const h=String(S.ytHandle||'').trim().replace(/.*youtube\.com\//,'').replace(/\/.*/,'');
+          if(/^UC[\w-]{22}$/.test(h))cid=h;else{const j=await ytGet('channels',{part:'id',forHandle:h.startsWith('@')?h:'@'+h});cid=j.items&&j.items[0]&&j.items[0].id}
+          if(!cid){setStatus('yt','err','Não achei o canal '+S.ytHandle);return}
+          const m=LS.get('lc.ytcid',{});m[S.ytHandle]=cid;LS.set('lc.ytcid',m)}
+        const pl=await ytGet('playlistItems',{part:'contentDetails',playlistId:'UU'+cid.slice(2),maxResults:8});
+        const ids=(pl.items||[]).map(i=>i.contentDetails.videoId).join(',');
+        if(ids){const v=await ytGet('videos',{part:'liveStreamingDetails',id:ids});
+          const live=(v.items||[]).find(x=>x.liveStreamingDetails&&x.liveStreamingDetails.activeLiveChatId&&!x.liveStreamingDetails.actualEndTime);
+          if(live)chatId=live.liveStreamingDetails.activeLiveChatId}
+      }else{const v=await ytGet('videos',{part:'liveStreamingDetails',id:vid});const l=v.items&&v.items[0]&&v.items[0].liveStreamingDetails;chatId=(l&&l.activeLiveChatId)||''}
+      if(!alive())return;
+      if(!chatId){setStatus('yt','wait','Nenhuma live no ar agora. Procuro de novo a cada minuto.');yt.timer=setTimeout(find,60000);return}
+      setStatus('yt','ok','Conectado na live');page='';first=true;poll();
+    }catch(e){if(!alive())return;setStatus('yt','err',ytErr(e));if(!/quota|keyInvalid|not valid|accessNotConfigured/i.test(e.reason+e.message))yt.timer=setTimeout(find,60000)}
+  }
+  async function poll(){
+    if(!alive())return;
+    try{
+      const p={liveChatId:chatId,part:'snippet,authorDetails',maxResults:200};if(page)p.pageToken=page;
+      const j=await ytGet('liveChat/messages',p);if(!alive())return;
+      page=j.nextPageToken||page;
+      for(const it of (j.items||[])){const r=Core.ytMap(it);if(!r)continue;if(r.chat)addChat(r.chat);if(r.event)addEvent(r.event,first)}
+      first=false;
+      if(j.offlineAt){setStatus('yt','wait','A live acabou. Procuro a próxima a cada minuto.');chatId='';yt.timer=setTimeout(find,60000);return}
+      setStatus('yt','ok','Conectado na live');
+      yt.timer=setTimeout(poll,Math.max((+S.ytEvery||15)*1000,j.pollingIntervalMillis||0));
+    }catch(e){if(!alive())return;
+      if(/liveChatEnded|liveChatNotFound|forbidden|liveChatDisabled/i.test(e.reason)){setStatus('yt','wait','O chat dessa live fechou. Procuro a próxima a cada minuto.');chatId='';yt.timer=setTimeout(find,60000);return}
+      setStatus('yt','err',ytErr(e));if(!/quota/i.test(e.reason+e.message))yt.timer=setTimeout(poll,20000)}
+  }
+  setStatus('yt','wait','Procurando a live…');find();
+}
+
+function connectAll(){twConnect();ytConnect();kkConnect();pxConnect();drawGoal();applyLook();wake()}
+
+/* ---------- tela ---------- */
+function isPhone(){return matchMedia('(max-width:860px)').matches}
+function applyLook(){document.documentElement.style.setProperty('--fs',(+S.fontSize||15)+'px');HL=hlRe()}
+for(const b of document.querySelectorAll('nav.tabs button'))b.onclick=()=>{
+  $('main').dataset.tab=b.dataset.tab;for(const x of document.querySelectorAll('nav.tabs button'))x.setAttribute('aria-selected',x===b);
+  if(b.dataset.tab==='chat'){unseenC=0;$('bdgChat').textContent='';chatList.scrollTop=chatList.scrollHeight;stick=true}else{unseenE=0;$('bdgEvs').textContent=''}};
+for(const c of document.querySelectorAll('.chip'))c.onclick=()=>{const f=c.dataset.f;filt[f]=!filt[f];LS.set('lc.filter',filt);c.setAttribute('aria-pressed',filt[f]);
+  for(const r of chatList.querySelectorAll('.m[data-src='+f+']'))r.style.display=filt[f]?'':'none'};
+for(const c of document.querySelectorAll('.chip'))c.setAttribute('aria-pressed',filt[c.dataset.f]);
+
+let lock=null;
+async function wake(){try{if(S.keepAwake&&'wakeLock' in navigator&&document.visibilityState==='visible'&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}if(!S.keepAwake&&lock){lock.release();lock=null}}catch(e){}}
+document.addEventListener('visibilitychange',wake);
+
+let toastT;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),2600)}
+
+/* ---------- configurar ---------- */
+const FIELDS=['twChannel','ytKey','ytHandle','ytVideo','ytEvery','ytHere','kkSlug','kkRoom','pxLink','pixGoal','fontSize','hlWords','keepAwake'];
+function fillForm(){for(const f of FIELDS){const el=$(f);if(el.type==='checkbox')el.checked=!!S[f];else el.value=S[f]??''}
+  for(const k of ['tw','yt','kk','px']){const el=$('st'+k[0].toUpperCase()+k[1]);if(el)el.textContent=(status[k]&&status[k].txt)||''}}
+function readForm(){const o={};for(const f of FIELDS){const el=$(f);o[f]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?DEF[f]:+el.value):el.value.trim()}return o}
+function openSet(){fillForm();$('dlg').showModal()}
+$('bSet').onclick=openSet;
+$('form').addEventListener('submit',ev=>{
+  const act=ev.submitter&&ev.submitter.value;if(act!=='save')return;
+  const n=readForm();if(n.kkSlug!==S.kkSlug&&n.kkRoom===S.kkRoom){n.kkRoom='';n.kkChan=''}else n.kkChan=n.kkRoom===S.kkRoom?S.kkChan:'';
+  S=Object.assign({},S,n);LS.set('lc.settings',S);connectAll();toast('Salvo. Conectando…')});
+$('bZero').onclick=()=>{pix={day:today(),total:0};LS.set('lc.pix',pix);drawGoal();toast('Total de Pix zerado')};
+$('bClear').onclick=()=>{for(const r of chatList.querySelectorAll('.m'))r.remove();evList.innerHTML='';toast('Tela limpa')};
+$('bExport').onclick=async()=>{const code='LIVE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(readForm()))));$('xfer').value=code;
+  try{await navigator.clipboard.writeText(code);toast('Código copiado')}catch(e){$('xfer').select();toast('Copie o código da caixa')}};
+$('bImport').onclick=()=>{try{const v=$('xfer').value.trim().replace(/^LIVE1:/,'');const o=JSON.parse(decodeURIComponent(escape(atob(v))));
+  for(const f of FIELDS)if(f in o)S[f]=o[f];fillForm();toast('Código colado. Toque em Salvar e conectar.')}catch(e){toast('Esse código não funcionou')}};
+
+/* ---------- teste ---------- */
+$('bTest').onclick=()=>{
+  const now=Date.now(),r=Math.random().toString(36).slice(2,7);
+  addChat({src:'tw',id:'t1'+r,user:'ViewerDaTwitch',color:'#ff7f50',badges:[['sub','Sub']],parts:[{t:'boa noite Inefável, hoje sai o challenger? '},{img:'https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/2.0',alt:'Kappa'}],text:'boa noite',ts:now});
+  addChat({src:'yt',id:'t2'+r,user:'Fã do YouTube',badges:[['sub','Membro']],parts:[{t:'chegando do YouTube, qual a build do Aatrox hoje?'}],text:'',ts:now});
+  addChat({src:'kk',id:'t3'+r,user:'kick_mano',color:'#53fc18',badges:[],parts:[{t:'salve da Kick '}],text:'',ts:now});
+  addChat({src:'tw',id:'t4'+r,user:'ModDoCanal',badges:[['mod','Mod']],parts:[{t:'lembrando que o cupom do Protocolo vale só hoje'}],text:'cupom',ts:now});
+  addEvent({src:'px',id:'tp'+r,kind:'Pix',user:'Doador Teste',value:0,amount:'R$ 25,00',text:'parabéns pela live! (teste, não soma no total)',ts:now});
+  addEvent({src:'tw',id:'ts'+r,kind:'Resub',user:'ViewerDaTwitch',amount:'Tier 1 · 7 meses',text:'7 meses de Aatrox',ts:now});
+  addEvent({src:'yt',id:'ty'+r,kind:'Super Chat',user:'Fã do YouTube',amount:'R$ 10,00',text:'manda um salve',ts:now});
+  addEvent({src:'kk',id:'tk'+r,kind:'Subs de presente',user:'kick_mano',amount:'5 subs',text:'',ts:now});
+};
+
+/* ---------- início ---------- */
+syncSound();applyLook();drawGoal();
+for(const k of ['tw','yt','kk','px'])status[k]={st:'',txt:''};
+connectAll();
+if(!S.ytKey&&!S.kkSlug&&!S.pxLink&&!LS.get('lc.seenSetup',false)){LS.set('lc.seenSetup',true);setTimeout(()=>toast('A Twitch já está ligada. Toque em Configurar para ligar YouTube, Kick e Pix.'),800)}
+}
+</script>
+</body>
+</html>
