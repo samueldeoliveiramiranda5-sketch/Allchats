@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Live">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b3122b'/%3E%3Cpath d='M18 44V20h7v24zm13 0V20h7l8 14V20h6v24h-7l-8-14v14z' fill='%23f2c66d'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -211,7 +213,7 @@ input:focus,button:focus-visible,textarea:focus{outline:2px solid var(--gold);ou
 
       <fieldset class="gn"><legend>Tela</legend>
         <div class="row">
-          <label>Meta de Pix da live (R$)<input type="number" id="pixGoal" min="0" step="10" placeholder="900"></label>
+          <label>Meta de Pix da live (R$)<input type="number" id="pixGoal" min="0" step="10" placeholder="2000"></label>
           <label>Tamanho da letra<input type="number" id="fontSize" min="12" max="26" step="1" placeholder="15"></label>
         </div>
         <label>Destacar mensagens com estas palavras (separe por vírgula)<input type="text" id="hlWords" placeholder="inefavel, samuel" autocomplete="off"></label>
@@ -339,8 +341,9 @@ if(typeof module!=='undefined') module.exports=Core;
 {
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={twChannel:'inefavel1',ytKey:'',ytHandle:'@Inefavelol',ytVideo:'',ytEvery:15,ytHere:true,kkSlug:'',kkRoom:'',kkChan:'',pxLink:'',pixGoal:900,fontSize:15,hlWords:'',keepAwake:true};
+const DEF={twChannel:'inefavel1',ytKey:'',ytHandle:'@Inefavelol',ytVideo:'',ytEvery:15,ytHere:true,kkSlug:'',kkRoom:'',kkChan:'',pxLink:'',pixGoal:2000,fontSize:15,hlWords:'',keepAwake:true};
 let S=Object.assign({},DEF,LS.get('lc.settings',{}));
+if(!LS.get('lc.goal2000',false)){if(+S.pixGoal===900){S.pixGoal=2000;LS.set('lc.settings',S)}LS.set('lc.goal2000',true)}
 const SRC={tw:'Twitch',yt:'YouTube',kk:'Kick',px:'Pix'};
 const LETTER={tw:'T',yt:'Y',kk:'K',px:'$'};
 const MAXC=500,MAXE=200;
