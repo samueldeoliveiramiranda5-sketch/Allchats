@@ -454,7 +454,7 @@ function twConnect(){
 }
 
 // Cliente Pusher simples (Kick e PixGG)
-function pusher(name,url,channels,onEvent){
+function pusher(name,url,channels,onEvent,onKeyError){
   const P={ws:null,n:0,timer:null,ping:null,gen:0,stop(){this.gen++;clearTimeout(this.timer);clearInterval(this.ping);try{this.ws&&this.ws.close()}catch(e){}}};
   P.start=function(){
     const gen=++P.gen;clearTimeout(P.timer);clearInterval(P.ping);
@@ -465,7 +465,9 @@ function pusher(name,url,channels,onEvent){
       if(msg.event==='pusher:connection_established'){for(const c of channels)ws.send(JSON.stringify({event:'pusher:subscribe',data:{auth:'',channel:c}}));return}
       if(msg.event==='pusher:ping'){ws.send(JSON.stringify({event:'pusher:pong',data:{}}));return}
       if(msg.event==='pusher_internal:subscription_succeeded'){if(!ok++){P.n=0;setStatus(name,'ok','Conectado')}return}
-      if(msg.event==='pusher:error'){setStatus(name,'err','Erro: '+((d&&d.message)||'desconhecido'));return}
+      if(msg.event==='pusher:error'){const code=d&&d.code;
+        if(code>=4000&&code<4100){P.stop();onKeyError&&onKeyError();setStatus(name,'err','A conexão foi recusada. Tento de novo em 1 minuto.');setTimeout(()=>{if(name==='kk')kkConnect();else if(name==='px')pxConnect()},60000);return}
+        setStatus(name,'err','Erro: '+((d&&d.message)||'desconhecido'));return}
       if(String(msg.event).startsWith('pusher'))return;
       onEvent(msg.event,d,msg.channel)};
     ws.onopen=()=>{P.ping=setInterval(()=>{try{ws.send(JSON.stringify({event:'pusher:ping',data:{}}))}catch(e){}},90000)};
@@ -489,8 +491,17 @@ async function kkConnect(){
   }
   const id=String(S.kkRoom).replace(/\D/g,'');
   const ch=['chatrooms.'+id+'.v2','chatrooms.'+id,'chatroom_'+id];if(S.kkChan)ch.push('channel.'+S.kkChan,'channel_'+S.kkChan);
-  kk=pusher('kk','wss://ws-us2.pusher.com/app/32cbd69e4b950bf97679?protocol=7&client=js&version=8.4.0&flash=false',ch,(ev,d)=>{
-    const r=Core.kickMap(ev,d);if(!r)return;if(r.chat)addChat(r.chat);if(r.event)addEvent(r.event)});
+  // A Kick troca a chave do chat de tempos em tempos: pergunta a chave atual e, se não der, usa a última conhecida
+  let cfg=LS.get('lc.kkcfg',null);
+  if(S.kkChan){try{
+    const r=await fetch('https://web.kick.com/api/v1/realtime/channels/'+encodeURIComponent(S.kkChan)+'/chat/connection',{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({client:{id:(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)),type:'web'},capabilities:{accepted_providers:[{provider:'pusher'}]}})});
+    const j=await r.json();const c=((j&&j.data&&j.data.connections)||[]).find(x=>x&&x.provider==='pusher');
+    if(c&&c.credentials&&c.credentials.app_key&&c.credentials.cluster){cfg={app_key:String(c.credentials.app_key),cluster:String(c.credentials.cluster)};LS.set('lc.kkcfg',cfg)}
+  }catch(e){}}
+  if(!cfg||!/^[\w-]+$/.test(cfg.app_key+cfg.cluster))cfg={app_key:'34bf7a0ff419a2a775b9',cluster:'us2'};
+  kk=pusher('kk','wss://ws-'+cfg.cluster+'.pusher.com/app/'+cfg.app_key+'?protocol=7&client=js&version=8.5.0&flash=false',ch,(ev,d)=>{
+    const r=Core.kickMap(ev,d);if(!r)return;if(r.chat)addChat(r.chat);if(r.event)addEvent(r.event)},()=>{try{localStorage.removeItem('lc.kkcfg')}catch(e){}});
 }
 
 // PixGG
