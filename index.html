@@ -471,7 +471,7 @@ function pusher(name,url,channels,onEvent,onKeyError){
       if(String(msg.event).startsWith('pusher'))return;
       onEvent(msg.event,d,msg.channel)};
     ws.onopen=()=>{P.ping=setInterval(()=>{try{ws.send(JSON.stringify({event:'pusher:ping',data:{}}))}catch(e){}},90000)};
-    ws.onclose=()=>{clearInterval(P.ping);if(gen!==P.gen)return;setStatus(name,'wait','Caiu, reconectando…');P.timer=setTimeout(P.start,backoff(P.n++))};
+    ws.onclose=ev=>{clearInterval(P.ping);if(gen!==P.gen)return;setStatus(name,'wait','Caiu ('+(ev&&ev.code||'?')+'), reconectando…');P.timer=setTimeout(P.start,backoff(P.n++))};
   };
   P.start();return P;
 }
@@ -490,7 +490,7 @@ async function kkConnect(){
     if(!S.kkRoom){setStatus('kk','err','Não achei o número do chat sozinho. Cole o número em Configurar.');return}
   }
   const id=String(S.kkRoom).replace(/\D/g,'');
-  const ch=['chatrooms.'+id+'.v2','chatrooms.'+id,'chatroom_'+id];if(S.kkChan)ch.push('channel.'+S.kkChan,'channel_'+S.kkChan);
+  const ch=['chatrooms.'+id+'.v2'];if(S.kkChan)ch.push('channel.'+S.kkChan);
   // A Kick troca a chave do chat de tempos em tempos: pergunta a chave atual e, se não der, usa a última conhecida
   let cfg=LS.get('lc.kkcfg',null);
   if(S.kkChan){try{
