@@ -1,7 +1,7 @@
 name: HUD do rush (Challenger)
 on:
   schedule:
-    - cron: '2 * * * *'
+    - cron: '2,22,42 * * * *'
   workflow_dispatch:
     inputs:
       reset_rush:
@@ -30,4 +30,6 @@ jobs:
         env:
           RESET_RUSH: ${{ github.event.inputs.reset_rush || '0' }}
           DURACAO_MIN: '55'
+          INTERVALO_SEG: '60'
+          OPGG_RENOVAR_SEG: '125'
         run: python3 hud/atualizar.py "$RUNNER_TEMP/data"
