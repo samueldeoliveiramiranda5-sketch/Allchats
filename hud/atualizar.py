@@ -53,6 +53,7 @@ def opgg_perfil():
         _schema = tools.get('lol_get_summoner_profile', {}).get('inputSchema', {})
         DEBUG['schema_perfil'] = _schema
         DEBUG['ferramentas'] = sorted(tools)
+        DEBUG['schema_partidas'] = tools.get('lol_list_summoner_matches', {}).get('inputSchema', {})
         _tool_renov = next((n for n in tools if n.startswith('lol') and 'renew' in n), None)
     if renovar(m):
         time.sleep(4)
@@ -141,6 +142,45 @@ def renovar(m):
     except Exception as e:
         DEBUG['renovacao'] = 'erro ' + repr(e)[:300]
         return False
+
+# ---------- sondas (só pra diagnóstico, gravam em debug.json) ----------
+def sonda_leaderboard(rank):
+    pg = max(1, (int(rank or 326) - 1) // 100 + 1)
+    for p in (pg, pg + 1, pg - 1):
+        if p < 1: continue
+        try:
+            st, hd, page = http('https://op.gg/lol/leaderboards/tier?region=br&page=%d' % p, headers={'Accept': 'text/html'})
+        except Exception as e:
+            DEBUG['lb_erro'] = repr(e)[:300]; return
+        t = texto_rsc(page)
+        i = t.upper().find('PRIME INEFAVEL')
+        DEBUG['lb_pagina_%d' % p] = '%s bytes=%d achou=%s' % (st, len(page), i >= 0)
+        if i >= 0:
+            DEBUG['lb_trecho'] = t[max(0, i - 1500):i + 1500]
+            return
+
+def sonda_partidas():
+    try:
+        m = Mcp()
+        m.call('initialize', {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'hud-inefavel', 'version': '1'}})
+        m.call('notifications/initialized', {}, notify=True)
+        sch = DEBUG.get('schema_partidas', {}).get('properties', {})
+        args = {'game_name': NOME, 'tag_line': TAG, 'region': 'BR'}
+        for k, p in sch.items():
+            if k == 'desired_output_fields':
+                d = p.get('description', '')
+                campos = [l.strip()[2:] for l in d.splitlines() if l.strip().startswith('- data.')]
+                DEBUG['partidas_campos'] = campos
+                args[k] = [c for c in campos if 'created_at' in c or 'game_type' in c or 'is_remake' in c or '.stats' not in c][:8]
+            elif 'game_type' in k.lower() or 'queue' in k.lower():
+                args[k] = 'SOLORANKED'
+            elif k in ('limit', 'count', 'size'):
+                args[k] = 5
+        r = m.call('tools/call', {'name': 'lol_list_summoner_matches', 'arguments': args})
+        DEBUG['partidas_args'] = args
+        DEBUG['partidas_resposta'] = ''.join(c.get('text', '') for c in r.get('result', {}).get('content', []))[:4000] or json.dumps(r)[:2000]
+    except Exception as e:
+        DEBUG['partidas_erro'] = repr(e)[:300]
 
 # ---------- corte do Challenger (leaderboard do OP.GG) ----------
 def texto_rsc(page):
@@ -239,6 +279,8 @@ def main():
         i += 1
         pegar_corte = time.time() - ultimo_corte > 600
         mudou = rodada(st, pegar_corte)
+        if i == 1:
+            sonda_partidas(); sonda_leaderboard(st.get('ladderRank'))
         if pegar_corte: ultimo_corte = time.time()
         print(time.strftime('%H:%M:%S'), json.dumps({k: st.get(k) for k in ('tier', 'lp', 'wins', 'losses', 'ladderRank', 'cutoffLp', 'lpPerWin')}))
         if st.get('updated') and (mudou or time.time() - ultimo_save > 600 or i == 1):
