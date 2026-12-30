@@ -68,7 +68,7 @@ function dias(){
   if(ms<=0){$('days').textContent='0';$('dayslab').textContent='FIM';return}
   const h=ms/36e5;
   if(h<24){$('days').textContent=Math.ceil(h);$('dayslab').textContent=Math.ceil(h)==1?'HORA':'HORAS'}
-  else{const d=Math.ceil(h/24);$('days').textContent=d;$('dayslab').textContent=d==1?'DIA':'DIAS'}
+  else{const d=Math.floor(h/24);$('days').textContent=d;$('dayslab').textContent=d==1?'DIA':'DIAS'}
 }
 
 function main(html){$('main').innerHTML=html}
