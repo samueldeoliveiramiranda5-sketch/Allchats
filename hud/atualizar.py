@@ -143,44 +143,33 @@ def renovar(m):
         DEBUG['renovacao'] = 'erro ' + repr(e)[:300]
         return False
 
-# ---------- sondas (só pra diagnóstico, gravam em debug.json) ----------
-def sonda_leaderboard(rank):
-    pg = max(1, (int(rank or 326) - 1) // 100 + 1)
-    for p in (pg, pg + 1, pg - 1):
-        if p < 1: continue
-        try:
-            st, hd, page = http('https://op.gg/lol/leaderboards/tier?region=br&page=%d' % p, headers={'Accept': 'text/html'})
-        except Exception as e:
-            DEBUG['lb_erro'] = repr(e)[:300]; return
-        t = texto_rsc(page)
-        i = t.upper().find('PRIME INEFAVEL')
-        DEBUG['lb_pagina_%d' % p] = '%s bytes=%d achou=%s' % (st, len(page), i >= 0)
-        if i >= 0:
-            DEBUG['lb_trecho'] = t[max(0, i - 1500):i + 1500]
-            return
+# ---------- leaderboard do OP.GG (lista do Master+ que o OP.GG puxa da Riot) ----------
+_lb_pag = None
+def linha_leaderboard(page_html):
+    i = page_html.find('<tr id="%s-%s"' % (NOME, TAG))
+    if i < 0: return None
+    row = page_html[i:page_html.find('</tr>', i)]
+    rk = re.search(r'<td[^>]*>(\d+)</td>', row)
+    tier = re.search(r'md:block">([A-Za-z]+)</div>', row)
+    lp = re.search(r'<div class="text-gray-600">([\d,.]+)</div>', row)
+    w = re.search(r'>(\d+)<!-- -->W<', row)
+    l = re.search(r'>(\d+)<!-- -->L<', row)
+    if not (lp and w and l): return None
+    n = lambda x: int(re.sub(r'\D', '', x))
+    return {'tier': tier.group(1).upper() if tier else None, 'lp': n(lp.group(1)), 'wins': int(w.group(1)),
+            'losses': int(l.group(1)), 'ladderRank': int(rk.group(1)) if rk else None}
 
-def sonda_partidas():
-    try:
-        m = Mcp()
-        m.call('initialize', {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'hud-inefavel', 'version': '1'}})
-        m.call('notifications/initialized', {}, notify=True)
-        sch = DEBUG.get('schema_partidas', {}).get('properties', {})
-        args = {'game_name': NOME, 'tag_line': TAG, 'region': 'BR'}
-        for k, p in sch.items():
-            if k == 'desired_output_fields':
-                d = p.get('description', '')
-                campos = [l.strip()[2:] for l in d.splitlines() if l.strip().startswith('- data.')]
-                DEBUG['partidas_campos'] = campos
-                args[k] = [c for c in campos if 'created_at' in c or 'game_type' in c or 'is_remake' in c or '.stats' not in c][:8]
-            elif 'game_type' in k.lower() or 'queue' in k.lower():
-                args[k] = 'SOLORANKED'
-            elif k in ('limit', 'count', 'size'):
-                args[k] = 5
-        r = m.call('tools/call', {'name': 'lol_list_summoner_matches', 'arguments': args})
-        DEBUG['partidas_args'] = args
-        DEBUG['partidas_resposta'] = ''.join(c.get('text', '') for c in r.get('result', {}).get('content', []))[:4000] or json.dumps(r)[:2000]
-    except Exception as e:
-        DEBUG['partidas_erro'] = repr(e)[:300]
+def leaderboard(rank):
+    global _lb_pag
+    pg = _lb_pag or max(1, (int(rank or 326) - 1) // 100 + 1)
+    for p in [pg, pg + 1, pg - 1, pg + 2, pg - 2]:
+        if p < 1: continue
+        st, hd, page = http('https://op.gg/lol/leaderboards/tier?region=br&page=%d' % p, headers={'Accept': 'text/html', 'Accept-Language': 'en-US'})
+        r = linha_leaderboard(page)
+        if r:
+            _lb_pag = p
+            return r
+    return None
 
 # ---------- corte do Challenger (leaderboard do OP.GG) ----------
 def texto_rsc(page):
@@ -247,6 +236,18 @@ def rodada(st, pegar_corte):
     try:
         p = opgg_perfil()
     except Exception as e: DEBUG['erro_perfil'] = repr(e)
+    try:
+        lb = leaderboard((p or {}).get('ladderRank') or st.get('ladderRank'))
+        DEBUG['leaderboard'] = lb
+    except Exception as e:
+        lb = None; DEBUG['erro_leaderboard'] = repr(e)[:300]
+    # fica com a fonte que já contou mais partidas (a mais nova)
+    if lb and (not p or lb['wins'] + lb['losses'] >= p['wins'] + p['losses']):
+        fonte = 'leaderboard'
+        p = dict(p or {}, **{k: v for k, v in lb.items() if v is not None})
+    else:
+        fonte = 'perfil'
+    DEBUG['fonte'] = fonte
     if os.environ.get('CORTE') == '1' and (pegar_corte or not st.get('cutoffLp')):
         try:
             c = corte_challenger()
@@ -279,8 +280,6 @@ def main():
         i += 1
         pegar_corte = time.time() - ultimo_corte > 600
         mudou = rodada(st, pegar_corte)
-        if i == 1:
-            sonda_partidas(); sonda_leaderboard(st.get('ladderRank'))
         if pegar_corte: ultimo_corte = time.time()
         print(time.strftime('%H:%M:%S'), json.dumps({k: st.get(k) for k in ('tier', 'lp', 'wins', 'losses', 'ladderRank', 'cutoffLp', 'lpPerWin')}))
         if st.get('updated') and (mudou or time.time() - ultimo_save > 600 or i == 1):
