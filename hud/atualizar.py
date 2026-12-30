@@ -185,60 +185,62 @@ def ugg_perfil():
     return None
 
 # ---------- OP.GG: pedir atualização do perfil (botão Atualizar do site) ----------
-_opgg_sid = None
 _opgg_ult = 0
 _opgg_url = None
+PAG_OPGG = 'https://op.gg/lol/summoners/br/%s-%s' % (urllib.request.quote(NOME), TAG)
+_acoes = {}
+_puuid = None
 def opgg_descobrir():
-    """Procura no código do site do OP.GG o endereço que o botão Atualizar usa."""
-    st, hd, page = http('https://op.gg/lol/summoners/br/%s-%s' % (urllib.request.quote(NOME), TAG), headers={'Accept': 'text/html'})
+    """Acha no código do site do OP.GG a ação que o botão Atualizar chama (muda a cada versão do site)."""
+    st, hd, page = http(PAG_OPGG, headers={'Accept': 'text/html'})
     srcs = list(dict.fromkeys(re.findall(r'<script[^>]+src="([^"]+)"', page)))
-    DEBUG['opgg_pagina'] = '%s %d bytes, %d scripts, ex: %s' % (st, len(page), len(srcs), srcs[:3])
-    achados = [m.group(0) for m in re.finditer(r'.{0,120}renewal.{0,80}', page)][:5]
+    acoes = {}
     for c in srcs:
         if c.startswith('/'): c = 'https://op.gg' + c
         try:
             _, _, js = http(c, timeout=15)
         except Exception:
             continue
-        for m in re.finditer(r'.{0,200}renewal.{0,150}', js):
-            achados.append(c.split('/')[-1] + ': ' + m.group(0))
-        if len(achados) > 12: break
-    DEBUG['opgg_achados'] = achados[:15]
-    # summoner_id pelo MCP
-    m = Mcp()
-    m.call('initialize', {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'hud-inefavel', 'version': '1'}})
-    m.call('notifications/initialized', {}, notify=True)
-    r = m.call('tools/call', {'name': 'lol_get_summoner_profile', 'arguments': {'game_name': NOME, 'tag_line': TAG, 'region': 'BR', 'desired_output_fields': ['data.summoner.{summoner_id}']}})
-    txt = ''.join(c.get('text', '') for c in r.get('result', {}).get('content', []))
-    sid = re.search(r'Summoner\("([^"]+)"', txt)
-    return sid.group(1) if sid else None
+        for m in re.finditer(r'createServerReference\)\("([0-9a-f]{30,})",[^;]{0,120}?"(renewal|renewalStatus)"\)', js):
+            acoes[m.group(2)] = m.group(1)
+        if 'renewal' in acoes and 'renewalStatus' in acoes: break
+    DEBUG['opgg_acoes'] = acoes
+    return acoes
+
+def acao(nome, args):
+    h = {'Accept': 'text/x-component', 'Content-Type': 'text/plain;charset=UTF-8', 'Next-Action': _acoes[nome],
+         'Origin': 'https://op.gg', 'Referer': PAG_OPGG}
+    st, hd, txt = http(PAG_OPGG, data=json.dumps(args).encode(), headers=h, timeout=25)
+    return st, txt
 
 def opgg_renovar():
-    global _opgg_sid, _opgg_ult, _opgg_url
-    if time.time() - _opgg_ult < int(os.environ.get('OPGG_RENOVAR_SEG', '170')): return
+    global _opgg_ult, _acoes, _puuid
+    if time.time() - _opgg_ult < int(os.environ.get('OPGG_RENOVAR_SEG', '150')): return False
     _opgg_ult = time.time()
     try:
-        if _opgg_sid is None:
-            _opgg_sid = opgg_descobrir() or ''
-            DEBUG['opgg_sid'] = _opgg_sid
-        if not _opgg_sid: return
-        cands = [_opgg_url] if _opgg_url else [
-            'https://op.gg/api/v1.0/internal/bypass/summoners/br/%s/renewal',
-            'https://lol-api-summoner.op.gg/api/v1.0/internal/bypass/summoners/br/%s/renewal',
-            'https://lol-web-api.op.gg/api/v1.0/internal/bypass/summoners/br/%s/renewal']
-        res = []
-        for u in cands:
-            url = u % _opgg_sid
-            try:
-                st, hd, txt = http(url, data=b'', headers={'Accept': 'application/json', 'Origin': 'https://op.gg', 'Referer': 'https://op.gg/'}, timeout=20)
-                res.append('%s -> %s %s' % (url, st, txt[:200]))
-                if 200 <= st < 300:
-                    _opgg_url = u; break
-            except Exception as e:
-                res.append('%s -> %s' % (url, repr(e)[:150]))
-        DEBUG['opgg_renovar'] = res
+        if not _acoes.get('renewal'): _acoes = opgg_descobrir()
+        if not _puuid:
+            m = Mcp()
+            m.call('initialize', {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'hud-inefavel', 'version': '1'}})
+            m.call('notifications/initialized', {}, notify=True)
+            r = m.call('tools/call', {'name': 'lol_get_summoner_profile', 'arguments': {'game_name': NOME, 'tag_line': TAG, 'region': 'BR', 'desired_output_fields': ['data.summoner.{puuid}']}})
+            t = ''.join(c.get('text', '') for c in r.get('result', {}).get('content', []))
+            mm = re.search(r'Summoner\("([^"]+)"', t); _puuid = mm.group(1) if mm else None
+        if not (_acoes.get('renewal') and _puuid): return False
+        st, txt = acao('renewal', [{'region': 'br', 'puuid': _puuid}])
+        log = ['renewal %s %s' % (st, txt[-250:])]
+        for _ in range(6):
+            if not _acoes.get('renewalStatus') or re.search(r'FINISH|SUCCESS|ALREADY|RENEWAL_FAILED|TOO_MANY', txt): break
+            time.sleep(3)
+            st, txt = acao('renewalStatus', [{'region': 'br', 'puuid': _puuid}])
+            log.append('status %s %s' % (st, txt[-200:]))
+        DEBUG['opgg_renovar'] = log
+        if st == 404 or 'not found' in txt.lower(): _acoes = {}
+        return True
     except Exception as e:
         DEBUG['opgg_renovar'] = 'erro ' + repr(e)[:300]
+        _acoes = {}
+        return False
 
 # ---------- leaderboard do OP.GG (lista do Master+ que o OP.GG puxa da Riot) ----------
 _lb_pag = None
@@ -330,7 +332,7 @@ def salvar(st, msg):
 
 def rodada(st, pegar_corte):
     p = None
-    opgg_renovar()
+    if opgg_renovar(): time.sleep(3)
     try:
         p = opgg_perfil()
     except Exception as e: DEBUG['erro_perfil'] = repr(e)
