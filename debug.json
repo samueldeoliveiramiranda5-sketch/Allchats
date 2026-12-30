@@ -1,4 +1,6 @@
 {
+ "opgg_achados": [],
+ "opgg_sid": "",
  "schema_perfil": {
   "properties": {
    "game_name": {
