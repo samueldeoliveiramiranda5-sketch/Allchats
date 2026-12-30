@@ -1,15 +1,11 @@
 {
- "opgg_pagina": "200 1103703 bytes, 56 scripts, ex: ['https://c-lol-web.op.gg/app-router/releases/lol-web-production-52808497311-1-ea075952/_next/static/chunks/4bd1b696-182b6b13bdad92e3.js', 'https://c-lol-web.op.gg/app-router/releases/lol-web-production-52808497311-1-ea075952/_next/static/chunks/1255-5899b75384ea9f20.js', 'https://c-lol-web.op.gg/app-router/releases/lol-web-production-52808497311-1-ea075952/_next/static/chunks/main-app-f3336e172256d2ab.js']",
- "opgg_achados": [
-  "2177-a535f2679b844c75.js: ge\"}),(0,r.jsx)(\"span\",{children:o(\"status\",{status:\"IDLE\"})})]})}var f=a(30926);let x=(0,f.createServerReference)(\"400c02bdfd8c90756a329b312a7455e73880ad43ec\",f.callServer,void 0,f.findSourceMapURL,\"renewalStatus\"),v=(0,f.createServerReference)(\"405a04669583947dc03eb8c7f367adf28c8f714e86\",f.callServer,void 0,f.findSourceMapURL,\"renewal\");var h=a(43689),b",
-  "2177-a535f2679b844c75.js: on j(e){var t;let{puuid:a,initRenewableAt:o,initUpdatedAt:d,children:u}=e,m=(0,y.rd)(),f=(0,s.useParams)().region,j=(0,w.kQ)(),N=!!((null==(t=(0,n.MJ)().user)?void 0:t.isPremium)&&j.getIsPrimary(a)),{renewalApi:_,handleRenewal:S,getIsRenewable:k,renewalData:A}=(e=>{let{region:t,puuid:a,initialUpdatedAt:r,initialRenewableAt:n,isPremiumPrimary:s,onFinish:o}",
-  "2177-a535f2679b844c75.js: out(()=>{p.mutate({region:t,puuid:a},{onSuccess:w})},u.delay);break;case\"RENEWAL_FAILED\":case\"REQUEST_FAILED\":case\"TOO_MANY_RENEWALS\":case\"UNKNOWN\":alert(c(\"update_status\",{status:u.status}))}},[u]),{renewalData:u,renewalApi:f,renewalStatusApi:p,getIsRenewable:j,handleRenewal:N}})({region:f,puuid:a,initialRenewableAt:o,initialUpdatedAt:d,isPremiumPrimary:"
- ],
- "opgg_sid": "asetDhkcFWlyYAx_-LKNs-eq1hoUAsu2dwUYGRtP979wRw",
+ "opgg_acoes": {
+  "renewalStatus": "400c02bdfd8c90756a329b312a7455e73880ad43ec",
+  "renewal": "405a04669583947dc03eb8c7f367adf28c8f714e86"
+ },
  "opgg_renovar": [
-  "https://op.gg/api/v1.0/internal/bypass/summoners/br/asetDhkcFWlyYAx_-LKNs-eq1hoUAsu2dwUYGRtP979wRw/renewal -> <HTTPError 404: 'Not Found'>",
-  "https://lol-api-summoner.op.gg/api/v1.0/internal/bypass/summoners/br/asetDhkcFWlyYAx_-LKNs-eq1hoUAsu2dwUYGRtP979wRw/renewal -> <HTTPError 404: 'Not Found'>",
-  "https://lol-web-api.op.gg/api/v1.0/internal/bypass/summoners/br/asetDhkcFWlyYAx_-LKNs-eq1hoUAsu2dwUYGRtP979wRw/renewal -> URLError(gaierror(-2, 'Name or service not known'))"
+  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798653820\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2026-12-31T00:19:00+09:00\"}\n",
+  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798653820\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2026-12-31T08:03:41+09:00\",\"renewableAt\":\"2026-12-31T08:05:41+09:00\"}\n"
  ],
  "schema_perfil": {
   "properties": {
