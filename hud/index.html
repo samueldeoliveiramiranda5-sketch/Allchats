@@ -58,7 +58,7 @@ const Q=new URLSearchParams(location.search);
 const REPO='samueldeoliveiramiranda5-sketch/Allchats';
 const FIM=new Date(Q.get('fim')||'2027-01-06T23:59:59-03:00');
 const MODO=(Q.get('wl')||'hoje').toLowerCase(); // hoje | rush
-const META=+(Q.get('meta')||2100);
+const META=+(Q.get('meta')||2200);
 const POLL=Math.max(45,+Q.get('seg')||90)*1000;
 const $=i=>document.getElementById(i);
 const fmt=n=>Math.round(n).toLocaleString('pt-BR');
