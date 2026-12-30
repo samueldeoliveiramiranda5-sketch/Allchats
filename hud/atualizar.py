@@ -191,19 +191,26 @@ _opgg_url = None
 def opgg_descobrir():
     """Procura no código do site do OP.GG o endereço que o botão Atualizar usa."""
     st, hd, page = http('https://op.gg/lol/summoners/br/%s-%s' % (urllib.request.quote(NOME), TAG), headers={'Accept': 'text/html'})
-    achados = []
-    for m in re.finditer(r'[^"\s]{0,120}renewal[^"\s]{0,80}', page): achados.append(m.group(0))
-    chunks = list(dict.fromkeys(re.findall(r'/_next/static/chunks/[\w\-./]+\.js', page)))
-    for c in chunks[:80]:
+    srcs = list(dict.fromkeys(re.findall(r'<script[^>]+src="([^"]+)"', page)))
+    DEBUG['opgg_pagina'] = '%s %d bytes, %d scripts, ex: %s' % (st, len(page), len(srcs), srcs[:3])
+    achados = [m.group(0) for m in re.finditer(r'.{0,120}renewal.{0,80}', page)][:5]
+    for c in srcs:
+        if c.startswith('/'): c = 'https://op.gg' + c
         try:
-            _, _, js = http('https://op.gg' + c, timeout=15)
+            _, _, js = http(c, timeout=15)
         except Exception:
             continue
-        for m in re.finditer(r'.{0,160}renewal.{0,120}', js):
+        for m in re.finditer(r'.{0,200}renewal.{0,150}', js):
             achados.append(c.split('/')[-1] + ': ' + m.group(0))
         if len(achados) > 12: break
-    sid = re.search(r'\\?"summoner_id\\?":\\?"([\w\-]+)', page)
     DEBUG['opgg_achados'] = achados[:15]
+    # summoner_id pelo MCP
+    m = Mcp()
+    m.call('initialize', {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'hud-inefavel', 'version': '1'}})
+    m.call('notifications/initialized', {}, notify=True)
+    r = m.call('tools/call', {'name': 'lol_get_summoner_profile', 'arguments': {'game_name': NOME, 'tag_line': TAG, 'region': 'BR', 'desired_output_fields': ['data.summoner.{summoner_id}']}})
+    txt = ''.join(c.get('text', '') for c in r.get('result', {}).get('content', []))
+    sid = re.search(r'Summoner\("([^"]+)"', txt)
     return sid.group(1) if sid else None
 
 def opgg_renovar():
