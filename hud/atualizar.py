@@ -143,6 +143,47 @@ def renovar(m):
         DEBUG['renovacao'] = 'erro ' + repr(e)[:300]
         return False
 
+# ---------- u.gg: pede atualização do perfil (igual ao botão Update do site) e lê a ranqueada ----------
+UGG = 'https://u.gg/api'
+_ugg_season = None
+_ugg_ult_update = 0
+def ugg(query, variables):
+    h = {'Content-Type': 'application/json', 'Accept': 'application/json', 'Origin': 'https://u.gg', 'Referer': 'https://u.gg/'}
+    st, hd, txt = http(UGG, json.dumps({'query': query, 'variables': variables}).encode(), h)
+    return json.loads(txt)
+
+Q_UPDATE = '''mutation UpdatePlayerProfile($regionId: String!, $riotUserName: String!, $riotTagLine: String!) {
+  updatePlayerProfile(regionId: $regionId, riotUserName: $riotUserName, riotTagLine: $riotTagLine) { success errorReason }
+}'''
+Q_RANKS = '''query getProfileRanks($regionId: String!, $seasonId: Int!, $riotUserName: String!, $riotTagLine: String!) {
+  fetchProfileRanks(riotUserName: $riotUserName, riotTagLine: $riotTagLine, regionId: $regionId, seasonId: $seasonId) {
+    rankScores { lastUpdatedAt losses lp queueType rank role seasonId tier wins }
+  }
+}'''
+def ugg_perfil():
+    global _ugg_season, _ugg_ult_update
+    v = {'regionId': 'br1', 'riotUserName': NOME, 'riotTagLine': TAG}
+    if time.time() - _ugg_ult_update > int(os.environ.get('UGG_UPDATE_SEG', '170')):
+        _ugg_ult_update = time.time()
+        try:
+            r = ugg(Q_UPDATE, v); DEBUG['ugg_update'] = json.dumps(r)[:300]
+            time.sleep(6)
+        except Exception as e:
+            DEBUG['ugg_update'] = 'erro ' + repr(e)[:300]
+    seasons = [_ugg_season] if _ugg_season else list(range(32, 20, -1))
+    for sid in seasons:
+        r = ugg(Q_RANKS, dict(v, seasonId=sid))
+        rs = (((r.get('data') or {}).get('fetchProfileRanks') or {}).get('rankScores')) or []
+        solo = next((x for x in rs if 'solo' in str(x.get('queueType', '')).lower()), None)
+        if solo and solo.get('wins'):
+            if not _ugg_season: DEBUG['ugg_season'] = sid
+            _ugg_season = sid
+            DEBUG['ugg_solo'] = solo
+            return {'tier': str(solo.get('tier') or '').upper() or None, 'lp': int(solo['lp']),
+                    'wins': int(solo['wins']), 'losses': int(solo['losses'])}
+        if not _ugg_season and sid == seasons[0]: DEBUG['ugg_resp_exemplo'] = json.dumps(r)[:600]
+    return None
+
 # ---------- leaderboard do OP.GG (lista do Master+ que o OP.GG puxa da Riot) ----------
 _lb_pag = None
 def linha_leaderboard(page_html):
@@ -241,13 +282,20 @@ def rodada(st, pegar_corte):
         DEBUG['leaderboard'] = lb
     except Exception as e:
         lb = None; DEBUG['erro_leaderboard'] = repr(e)[:300]
+    try:
+        ug = ugg_perfil()
+    except Exception as e:
+        ug = None; DEBUG['erro_ugg'] = repr(e)[:300]
     # fica com a fonte que já contou mais partidas (a mais nova)
-    if lb and (not p or lb['wins'] + lb['losses'] >= p['wins'] + p['losses']):
-        fonte = 'leaderboard'
-        p = dict(p or {}, **{k: v for k, v in lb.items() if v is not None})
-    else:
-        fonte = 'perfil'
-    DEBUG['fonte'] = fonte
+    fontes = [('perfil', p), ('leaderboard', lb), ('ugg', ug)]
+    fontes = [(n, f) for n, f in fontes if f and f.get('wins') is not None and f.get('lp') is not None]
+    if fontes:
+        nome, melhor = max(fontes, key=lambda nf: nf[1]['wins'] + nf[1]['losses'])
+        base = dict(p or lb or {})
+        base.update({k: v for k, v in melhor.items() if v is not None})
+        p = base
+        DEBUG['fonte'] = nome
+        DEBUG['jogos_por_fonte'] = {n: f['wins'] + f['losses'] for n, f in fontes}
     if os.environ.get('CORTE') == '1' and (pegar_corte or not st.get('cutoffLp')):
         try:
             c = corte_challenger()
