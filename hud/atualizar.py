@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Atualiza hud.json (branch hud-data) com elo, PDL, vitórias/derrotas e o corte do Challenger no BR.
+Roda no GitHub Actions. Fonte: OP.GG (servidor MCP público e leaderboard)."""
+import json, os, re, sys, time, subprocess, urllib.request, html as H
+from datetime import datetime, timezone, timedelta
+
+NOME, TAG = os.environ.get('RIOT_NOME', 'PRIME INEFAVEL'), os.environ.get('RIOT_TAG', 'AURA')
+DATA = sys.argv[1] if len(sys.argv) > 1 else 'data'
+DURACAO = int(os.environ.get('DURACAO_MIN', '55')) * 60
+INTERVALO = int(os.environ.get('INTERVALO_SEG', '120'))
+BRT = timezone(timedelta(hours=-3))
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+MCP = 'https://mcp-api.op.gg/mcp'
+DEBUG = {}
+
+def http(url, data=None, headers=None, timeout=30):
+    h = {'User-Agent': UA}
+    h.update(headers or {})
+    req = urllib.request.Request(url, data=data, headers=h, method='POST' if data is not None else 'GET')
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.status, dict(r.headers), r.read().decode('utf-8', 'replace')
+
+# ---------- OP.GG MCP ----------
+class Mcp:
+    def __init__(self):
+        self.sid = None; self.n = 0
+    def call(self, method, params, notify=False):
+        body = {'jsonrpc': '2.0', 'method': method, 'params': params}
+        if not notify:
+            self.n += 1; body['id'] = self.n
+        h = {'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream'}
+        if self.sid: h['Mcp-Session-Id'] = self.sid
+        st, hd, txt = http(MCP, json.dumps(body).encode(), h)
+        for k, v in hd.items():
+            if k.lower() == 'mcp-session-id': self.sid = v
+        if notify: return None
+        # resposta pode vir como SSE
+        if 'data:' in txt and not txt.lstrip().startswith('{'):
+            msgs = [json.loads(l[5:].strip()) for l in txt.splitlines() if l.startswith('data:') and l[5:].strip()]
+            msgs = [m for m in msgs if m.get('id') == self.n] or msgs
+            return msgs[-1]
+        return json.loads(txt)
+
+_schema = None
+def opgg_perfil():
+    global _schema
+    m = Mcp()
+    m.call('initialize', {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'hud-inefavel', 'version': '1'}})
+    m.call('notifications/initialized', {}, notify=True)
+    if _schema is None:
+        tl = m.call('tools/list', {})
+        tools = {t['name']: t for t in tl.get('result', {}).get('tools', [])}
+        _schema = tools.get('lol_get_summoner_profile', {}).get('inputSchema', {})
+        DEBUG['schema_perfil'] = _schema
+    args = {}
+    props = _schema.get('properties', {})
+    for k, p in props.items():
+        kl = k.lower()
+        enum = p.get('enum') or (p.get('items') or {}).get('enum')
+        if 'game_name' in kl or kl in ('name', 'summoner_name', 'riot_id_game_name', 'gamename'):
+            args[k] = NOME
+        elif 'tag' in kl:
+            args[k] = TAG
+        elif 'region' in kl:
+            v = 'BR'
+            if enum:
+                v = next((e for e in enum if str(e).lower() in ('br', 'br1')), v)
+            args[k] = v
+        elif 'lang' in kl or 'locale' in kl:
+            args[k] = next((e for e in (enum or []) if 'pt' in str(e).lower()), 'en_US')
+        elif 'desired_output_fields' in kl:
+            args[k] = ['data.summoner.{game_name,tagline,level,ladder_rank}',
+                       'data.summoner.league_stats[].{game_type,win,lose,is_hot_streak}',
+                       'data.summoner.league_stats[].tier_info.{tier,division,lp}',
+                       'data.summoner.ladder_rank.{rank,total}']
+    DEBUG['args_perfil'] = args
+    r = m.call('tools/call', {'name': 'lol_get_summoner_profile', 'arguments': args})
+    txt = ''.join(c.get('text', '') for c in r.get('result', {}).get('content', []))
+    DEBUG['resposta_perfil'] = txt[:6000] if txt else json.dumps(r)[:3000]
+    return ler_perfil(txt)
+
+def ler_perfil(txt):
+    """Aceita JSON ou texto; procura a fila solo/duo."""
+    try:
+        d = json.loads(txt)
+    except Exception:
+        d = None
+    out = {}
+    if d is not None:
+        s = d.get('data', d)
+        s = s.get('summoner', s) if isinstance(s, dict) else s
+        stats = s.get('league_stats', []) if isinstance(s, dict) else []
+        solo = next((x for x in stats if 'SOLO' in str(x.get('game_type', '')).upper()), None)
+        if solo:
+            ti = solo.get('tier_info') or {}
+            out = {'tier': ti.get('tier'), 'division': ti.get('division'), 'lp': ti.get('lp'),
+                   'wins': solo.get('win'), 'losses': solo.get('lose')}
+        lr = s.get('ladder_rank') if isinstance(s, dict) else None
+        if isinstance(lr, dict): out['ladderRank'] = lr.get('rank')
+        elif isinstance(lr, (int, float)): out['ladderRank'] = lr
+    else:
+        # formato de texto: procura o bloco SOLO
+        i = txt.upper().find('SOLO')
+        seg = txt[i:i+800] if i >= 0 else txt
+        def g(p):
+            mm = re.search(p, seg, re.I)
+            return mm.group(1) if mm else None
+        out = {'tier': g(r'(CHALLENGER|GRANDMASTER|MASTER|DIAMOND|EMERALD|PLATINUM|GOLD|SILVER|BRONZE|IRON)'),
+               'lp': g(r'"?lp"?\W{0,3}(\d+)'), 'wins': g(r'"?win"?\W{0,3}(\d+)'), 'losses': g(r'"?lose"?\W{0,3}(\d+)')}
+    for k in ('lp', 'wins', 'losses', 'ladderRank'):
+        if out.get(k) is not None:
+            try: out[k] = int(out[k])
+            except Exception: out[k] = None
+    if out.get('tier'): out['tier'] = str(out['tier']).upper()
+    return out if out.get('lp') is not None and out.get('wins') is not None else None
+
+# ---------- corte do Challenger (leaderboard do OP.GG) ----------
+def texto_rsc(page):
+    """Junta o HTML e os pedaços do Next.js (self.__next_f.push) num texto só."""
+    partes = [page]
+    for m in re.finditer(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)', page):
+        try: partes.append(json.loads('"' + m.group(1) + '"'))
+        except Exception: pass
+    return '\n'.join(partes)
+
+def linhas_leaderboard(page):
+    t = texto_rsc(page)
+    rows = {}
+    for m in re.finditer(r'\{[^{}]{0,1500}\}', t):
+        blk = m.group(0)
+        rk = re.search(r'"(?:ladder_)?rank"\s*:\s*(\d+)', blk)
+        lp = re.search(r'"lp"\s*:\s*(\d+)', blk)
+        if rk and lp:
+            rows[int(rk.group(1))] = int(lp.group(1))
+    return rows, t
+
+def corte_challenger(vagas=200):
+    url = 'https://op.gg/lol/leaderboards/tier?region=br&page=%d' % ((vagas - 1) // 100 + 1)
+    st, hd, page = http(url, headers={'Accept': 'text/html', 'Accept-Language': 'pt-BR,pt;q=0.9'})
+    rows, t = linhas_leaderboard(page)
+    DEBUG['leaderboard_linhas'] = len(rows)
+    if not rows:
+        i = t.find('"lp"')
+        DEBUG['leaderboard_amostra'] = t[max(0, i-1500):i+1500] if i >= 0 else H.unescape(page[:3000])
+        return None
+    if vagas in rows: return rows[vagas]
+    return min(rows.values())
+
+# ---------- estado ----------
+def agora(): return datetime.now(timezone.utc)
+
+def carregar():
+    try:
+        with open(os.path.join(DATA, 'hud.json')) as f: return json.load(f)
+    except Exception: return {}
+
+def lp_por_vitoria(hist):
+    deltas = []
+    for a, b in zip(hist, hist[1:]):
+        if b['wins'] == a['wins'] + 1 and b['losses'] == a['losses'] and b.get('tier') == a.get('tier'):
+            dl = b['lp'] - a['lp']
+            if 5 <= dl <= 45: deltas.append(dl)
+    deltas = deltas[-12:]
+    return round(sum(deltas) / len(deltas), 1) if deltas else None
+
+def salvar(st, msg):
+    with open(os.path.join(DATA, 'hud.json'), 'w') as f: json.dump(st, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(DATA, 'debug.json'), 'w') as f: json.dump(DEBUG, f, ensure_ascii=False, indent=1, default=str)
+    g = lambda *a: subprocess.run(['git', '-C', DATA] + list(a), check=False, capture_output=True, text=True)
+    g('add', 'hud.json', 'debug.json')
+    if g('diff', '--cached', '--quiet').returncode == 0: return
+    g('-c', 'user.name=hud-bot', '-c', 'user.email=hud-bot@users.noreply.github.com', 'commit', '-m', msg)
+    for _ in range(3):
+        if g('push', 'origin', 'HEAD:hud-data').returncode == 0: return
+        g('pull', '--rebase', 'origin', 'hud-data'); time.sleep(3)
+
+def rodada(st, pegar_corte):
+    p = None
+    try: p = opgg_perfil()
+    except Exception as e: DEBUG['erro_perfil'] = repr(e)
+    if os.environ.get('CORTE') == '1' and (pegar_corte or not st.get('cutoffLp')):
+        try:
+            c = corte_challenger()
+            if c: st['cutoffLp'] = c; st['cutoffAt'] = agora().isoformat()
+        except Exception as e: DEBUG['erro_corte'] = repr(e)
+    if not p:
+        print('sem perfil nesta rodada', DEBUG.get('erro_perfil', '')); return False
+    hoje = agora().astimezone(BRT).strftime('%Y-%m-%d')
+    snap = {'t': agora().isoformat(), 'tier': p['tier'], 'lp': p['lp'], 'wins': p['wins'], 'losses': p['losses']}
+    mudou = (st.get('lp'), st.get('wins'), st.get('losses'), st.get('tier')) != (p['lp'], p['wins'], p['losses'], p['tier'])
+    st.update(p)
+    st['riotId'] = NOME + '#' + TAG
+    if not st.get('start') or os.environ.get('RESET_RUSH') == '1':
+        st['start'] = dict(snap, date=hoje)
+    if (st.get('day') or {}).get('date') != hoje:
+        st['day'] = dict(snap, date=hoje)
+    hist = st.get('history', [])
+    if mudou or not hist: hist.append(snap)
+    st['history'] = hist[-60:]
+    st['lpPerWin'] = lp_por_vitoria(st['history']) or st.get('lpPerWin') or 18
+    st['updated'] = agora().isoformat()
+    st['source'] = 'op.gg'
+    return mudou
+
+def main():
+    st = carregar()
+    fim = time.time() + DURACAO
+    ultimo_corte = 0; ultimo_save = 0; i = 0
+    while True:
+        i += 1
+        pegar_corte = time.time() - ultimo_corte > 600
+        mudou = rodada(st, pegar_corte)
+        if pegar_corte: ultimo_corte = time.time()
+        print(time.strftime('%H:%M:%S'), json.dumps({k: st.get(k) for k in ('tier', 'lp', 'wins', 'losses', 'ladderRank', 'cutoffLp', 'lpPerWin')}))
+        if st.get('updated') and (mudou or time.time() - ultimo_save > 600 or i == 1):
+            salvar(st, 'hud: %s %s PDL %sV %sD' % (st.get('tier'), st.get('lp'), st.get('wins'), st.get('losses')))
+            ultimo_save = time.time()
+        elif i == 1:
+            salvar(st, 'hud: debug')
+        if time.time() + INTERVALO > fim: break
+        time.sleep(INTERVALO)
+
+if __name__ == '__main__':
+    main()

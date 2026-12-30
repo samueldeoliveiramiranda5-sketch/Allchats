@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HUD rush Challenger</title>
+<meta name="claude:search" content="Barra para a live (fonte de navegador do OBS) que mostra quantas vitórias faltam para o Challenger, as vitórias e derrotas do dia e quantos dias faltam para a season acabar. Nas cores da Protocolo Academy: vinho escuro, vermelho e dourado, com a espada do logo e barra de progresso de PDL.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e5485a;--gold:#d4aa60;--ink:#f5f0f0;--mute:#cdc3c6;--line:#782837;--deep:#1a080d}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;overflow:hidden}
+body{font-family:Poppins,system-ui,sans-serif;color:var(--ink);padding:8px 8px 18px}
+.hud{position:relative;display:flex;align-items:center;gap:16px;width:max-content;transform-origin:left top;
+  padding:8px 18px 18px 12px;border-radius:14px;border:2px solid var(--line);
+  background:repeating-linear-gradient(115deg,#ffffff00 0 22px,#ffffff0a 22px 23px),
+    radial-gradient(ellipse at 35% 50%,#5e1424 0,#0000 70%),linear-gradient(180deg,#4e111d,#1a080d);
+  box-shadow:0 4px 18px #0009,inset 0 1px 0 #ffffff12}
+.hud>*{flex:none}
+.emb{width:64px;height:48px;flex:none;background:url(https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-challenger.png) -96px -44px/256px 144px no-repeat;filter:drop-shadow(0 0 6px #5ab4ff44)}
+.main{display:flex;align-items:center;gap:10px;white-space:nowrap;font-weight:900;font-style:italic;font-size:25px;line-height:1.15;letter-spacing:.6px;word-spacing:2px;text-transform:uppercase;padding-right:4px}
+.main .n{color:var(--gold);font-size:40px;line-height:1;padding:0 2px;text-shadow:0 0 12px #d4aa6044}
+.main .c{color:var(--red)}
+.sep{width:2px;align-self:stretch;margin:4px 0;background:linear-gradient(#0000,var(--line),#0000)}
+.wl{display:flex;flex-direction:column;align-items:center;line-height:1}
+.wl .v{font-weight:900;font-style:italic;font-size:24px;line-height:1.1;letter-spacing:.5px;white-space:nowrap;display:flex;gap:8px}
+.wl .v b{color:var(--gold)}.wl .v i{color:var(--red)}
+.lab{font-weight:700;font-size:10px;line-height:1.2;letter-spacing:3px;color:var(--mute);margin-top:6px;padding-left:3px;white-space:nowrap}
+.days{display:flex;flex-direction:column;align-items:center;line-height:1;min-width:46px}
+.days .v{font-weight:900;font-style:italic;font-size:30px;line-height:1.1;color:var(--gold);padding-right:3px}
+.bar{position:absolute;left:12px;right:30px;bottom:6px;height:6px;border-radius:9px;background:#00000066;box-shadow:inset 0 0 0 1px #78283799;overflow:hidden}
+.bar span{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#b3243a,#e5485a 70%,#d4aa60);box-shadow:0 0 8px #e5485a88;transition:width 1.2s ease}
+.flag{position:absolute;right:10px;bottom:3px;width:12px;height:12px;background:
+  conic-gradient(#f5f0f0 25%,#1a080d 0 50%,#f5f0f0 0 75%,#1a080d 0) 0 0/6px 6px;border-radius:2px;opacity:.9}
+.lp{position:absolute;right:34px;bottom:-12px;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:1px;background:var(--deep);border:1px solid var(--line);padding:1px 8px;border-radius:99px;white-space:nowrap}
+.lp:empty{display:none}
+.old{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);display:none}
+.hud.stale .old{display:block}
+@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<div class="hud" id="hud">
+  <div class="emb" id="emb" aria-hidden="true"></div>
+  <div class="main" id="main">CARREGANDO…</div>
+  <div class="sep"></div>
+  <div class="wl"><div class="v" id="wl">–</div><div class="lab" id="wllab">HOJE</div></div>
+  <div class="sep"></div>
+  <div class="days"><div class="v" id="days">–</div><div class="lab" id="dayslab">DIAS</div></div>
+  <div class="bar"><span id="fill"></span></div><div class="flag"></div>
+  <div class="lp" id="lp"></div>
+  <div class="old"></div>
+</div>
+<script>
+{
+const Q=new URLSearchParams(location.search);
+const REPO='samueldeoliveiramiranda5-sketch/Allchats';
+const FIM=new Date(Q.get('fim')||'2027-01-06T23:59:59-03:00');
+const MODO=(Q.get('wl')||'hoje').toLowerCase(); // hoje | rush
+const META=+(Q.get('meta')||2100);
+const POLL=Math.max(45,+Q.get('seg')||90)*1000;
+const $=i=>document.getElementById(i);
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+
+function dias(){
+  const ms=FIM-Date.now();
+  if(ms<=0){$('days').textContent='0';$('dayslab').textContent='FIM';return}
+  const h=ms/36e5;
+  if(h<24){$('days').textContent=Math.ceil(h);$('dayslab').textContent=Math.ceil(h)==1?'HORA':'HORAS'}
+  else{const d=Math.ceil(h/24);$('days').textContent=d;$('dayslab').textContent=d==1?'DIA':'DIAS'}
+}
+
+function main(html){$('main').innerHTML=html}
+
+function render(d){
+  const tier=(d.tier||'').toUpperCase(), lp=+d.lp||0, per=Math.max(8,+d.lpPerWin||20);
+  // vitórias e derrotas
+  const base=MODO==='rush'?d.start:d.day;
+  if(base&&d.wins!=null){
+    const w=d.wins-base.wins, l=d.losses-base.losses;
+    $('wl').innerHTML='<b>'+Math.max(0,w)+'V</b><i>'+Math.max(0,l)+'D</i>';
+    $('wllab').textContent=MODO==='rush'?'NO RUSH':'HOJE';
+  }
+  // quanto falta
+  let pct=0;
+  if(tier==='CHALLENGER'){
+    main('<span class="c">CHALLENGER!</span> SEGURA ATÉ O FIM');pct=100;
+  }else if(lp>=META){
+    main('META DE <span class="n">'+fmt(META)+'</span> PDL <span class="c">BATIDA</span>');pct=100;
+    $('lp').textContent=fmt(lp)+' / '+fmt(META)+' PDL';
+  }else if(d.lp!=null){
+    const v=Math.max(1,Math.ceil((META-lp)/per));
+    main('FALTA'+(v>1?'M':'')+' <span class="n">'+v+'</span> VITÓRIA'+(v>1?'S':'')+' PRO <span class="c">CHALLENGER</span>');
+    const ini=Math.min(+(d.start&&d.start.lp)||lp,lp);
+    const lo=Math.max(0,ini-per*2);
+    pct=Math.max(3,Math.min(99,(lp-lo)/(META-lo)*100));
+    $('lp').textContent=fmt(lp)+' / '+fmt(META)+' PDL';
+  }else{main('RUSH PRO <span class="c">CHALLENGER</span>')}
+  $('fill').style.width=pct+'%';
+  const age=(Date.now()-new Date(d.updated))/6e4;
+  $('hud').classList.toggle('stale',!(age<40));
+}
+
+async function puxar(){
+  if(window.HUD_DEMO){render(window.HUD_DEMO);return}
+  const urls=['https://api.github.com/repos/'+REPO+'/contents/hud.json?ref=hud-data&t='+Date.now(),
+              'https://raw.githubusercontent.com/'+REPO+'/hud-data/hud.json?t='+Date.now()];
+  for(const u of urls){
+    try{
+      const r=await fetch(u,{cache:'no-store',headers:u.includes('api.github')?{Accept:'application/vnd.github.raw+json'}:{}});
+      if(!r.ok)continue;
+      render(await r.json());return;
+    }catch(e){}
+  }
+}
+function caber(){const h=$('hud');h.style.transform='';const k=Math.min(1,(innerWidth-16)/h.offsetWidth);h.style.transform=k<1?'scale('+k+')':''}
+addEventListener('resize',caber);new MutationObserver(caber).observe($('hud'),{subtree:true,childList:true,characterData:true});document.fonts&&document.fonts.ready.then(caber);
+dias();setInterval(dias,60000);
+puxar();setInterval(puxar,POLL);
+}
+</script>
+</body>
+</html>

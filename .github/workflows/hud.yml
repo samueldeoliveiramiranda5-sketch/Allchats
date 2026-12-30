@@ -1,0 +1,33 @@
+name: HUD do rush (Challenger)
+on:
+  schedule:
+    - cron: '2 * * * *'
+  workflow_dispatch:
+    inputs:
+      reset_rush:
+        description: 'Recomeçar a contagem do rush (1 = sim)'
+        default: '0'
+permissions:
+  contents: write
+concurrency:
+  group: hud-rush
+  cancel-in-progress: false
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar branch de dados
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git clone --branch hud-data --single-branch "$URL" "$RUNNER_TEMP/data"; then echo ok; else
+            mkdir -p "$RUNNER_TEMP/data" && cd "$RUNNER_TEMP/data" && git init -b hud-data && git remote add origin "$URL"
+          fi
+      - name: Atualizar a cada 2 minutos
+        env:
+          RESET_RUSH: ${{ github.event.inputs.reset_rush || '0' }}
+          DURACAO_MIN: '55'
+        run: python3 hud/atualizar.py "$RUNNER_TEMP/data"
