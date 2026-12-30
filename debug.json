@@ -142,7 +142,13 @@
   "lp": 1820,
   "wins": 971,
   "losses": 878,
-  "ladderRank": 325
+  "ladderRank": 324
  },
- "fonte": "leaderboard"
+ "ugg_update": "erro <HTTPError 403: 'Forbidden'>",
+ "erro_ugg": "<HTTPError 403: 'Forbidden'>",
+ "fonte": "perfil",
+ "jogos_por_fonte": {
+  "perfil": 1849,
+  "leaderboard": 1849
+ }
 }
