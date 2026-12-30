@@ -184,6 +184,55 @@ def ugg_perfil():
         if not _ugg_season and sid == seasons[0]: DEBUG['ugg_resp_exemplo'] = json.dumps(r)[:600]
     return None
 
+# ---------- OP.GG: pedir atualização do perfil (botão Atualizar do site) ----------
+_opgg_sid = None
+_opgg_ult = 0
+_opgg_url = None
+def opgg_descobrir():
+    """Procura no código do site do OP.GG o endereço que o botão Atualizar usa."""
+    st, hd, page = http('https://op.gg/lol/summoners/br/%s-%s' % (urllib.request.quote(NOME), TAG), headers={'Accept': 'text/html'})
+    achados = []
+    for m in re.finditer(r'[^"\s]{0,120}renewal[^"\s]{0,80}', page): achados.append(m.group(0))
+    chunks = list(dict.fromkeys(re.findall(r'/_next/static/chunks/[\w\-./]+\.js', page)))
+    for c in chunks[:80]:
+        try:
+            _, _, js = http('https://op.gg' + c, timeout=15)
+        except Exception:
+            continue
+        for m in re.finditer(r'.{0,160}renewal.{0,120}', js):
+            achados.append(c.split('/')[-1] + ': ' + m.group(0))
+        if len(achados) > 12: break
+    sid = re.search(r'\\?"summoner_id\\?":\\?"([\w\-]+)', page)
+    DEBUG['opgg_achados'] = achados[:15]
+    return sid.group(1) if sid else None
+
+def opgg_renovar():
+    global _opgg_sid, _opgg_ult, _opgg_url
+    if time.time() - _opgg_ult < int(os.environ.get('OPGG_RENOVAR_SEG', '170')): return
+    _opgg_ult = time.time()
+    try:
+        if _opgg_sid is None:
+            _opgg_sid = opgg_descobrir() or ''
+            DEBUG['opgg_sid'] = _opgg_sid
+        if not _opgg_sid: return
+        cands = [_opgg_url] if _opgg_url else [
+            'https://op.gg/api/v1.0/internal/bypass/summoners/br/%s/renewal',
+            'https://lol-api-summoner.op.gg/api/v1.0/internal/bypass/summoners/br/%s/renewal',
+            'https://lol-web-api.op.gg/api/v1.0/internal/bypass/summoners/br/%s/renewal']
+        res = []
+        for u in cands:
+            url = u % _opgg_sid
+            try:
+                st, hd, txt = http(url, data=b'', headers={'Accept': 'application/json', 'Origin': 'https://op.gg', 'Referer': 'https://op.gg/'}, timeout=20)
+                res.append('%s -> %s %s' % (url, st, txt[:200]))
+                if 200 <= st < 300:
+                    _opgg_url = u; break
+            except Exception as e:
+                res.append('%s -> %s' % (url, repr(e)[:150]))
+        DEBUG['opgg_renovar'] = res
+    except Exception as e:
+        DEBUG['opgg_renovar'] = 'erro ' + repr(e)[:300]
+
 # ---------- leaderboard do OP.GG (lista do Master+ que o OP.GG puxa da Riot) ----------
 _lb_pag = None
 def linha_leaderboard(page_html):
@@ -274,6 +323,7 @@ def salvar(st, msg):
 
 def rodada(st, pegar_corte):
     p = None
+    opgg_renovar()
     try:
         p = opgg_perfil()
     except Exception as e: DEBUG['erro_perfil'] = repr(e)
