@@ -69,8 +69,8 @@ def opgg_perfil():
         elif 'lang' in kl or 'locale' in kl:
             args[k] = next((e for e in (enum or []) if 'pt' in str(e).lower()), 'en_US')
         elif 'desired_output_fields' in kl:
-            args[k] = ['data.summoner.{game_name,tagline,level,ladder_rank}',
-                       'data.summoner.league_stats[].{game_type,win,lose,is_hot_streak}',
+            args[k] = ['data.summoner.{game_name,tagline,updated_at,renewable_at,revision_at}',
+                       'data.summoner.league_stats[].{game_type,win,lose,updated_at}',
                        'data.summoner.league_stats[].tier_info.{tier,division,lp}',
                        'data.summoner.ladder_rank.{rank,total}']
     DEBUG['args_perfil'] = args
@@ -99,14 +99,13 @@ def ler_perfil(txt):
         if isinstance(lr, dict): out['ladderRank'] = lr.get('rank')
         elif isinstance(lr, (int, float)): out['ladderRank'] = lr
     else:
-        # formato de texto: procura o bloco SOLO
-        i = txt.upper().find('SOLO')
-        seg = txt[i:i+800] if i >= 0 else txt
-        def g(p):
-            mm = re.search(p, seg, re.I)
-            return mm.group(1) if mm else None
-        out = {'tier': g(r'(CHALLENGER|GRANDMASTER|MASTER|DIAMOND|EMERALD|PLATINUM|GOLD|SILVER|BRONZE|IRON)'),
-               'lp': g(r'"?lp"?\W{0,3}(\d+)'), 'wins': g(r'"?win"?\W{0,3}(\d+)'), 'losses': g(r'"?lose"?\W{0,3}(\d+)')}
+        # formato compacto do OP.GG MCP: LeagueStat("SOLORANKED",TierInfo("GRANDMASTER",1,1820),971,878,"2026-...")
+        m = re.search(r'LeagueStat\("SOLORANKED",TierInfo\("?([A-Z]+|null)"?,(\w+),(\w+)\),(\w+),(\w+)(?:,"([^"]*)")?', txt)
+        if m:
+            out = {'tier': None if m.group(1) == 'null' else m.group(1), 'division': m.group(2), 'lp': m.group(3),
+                   'wins': m.group(4), 'losses': m.group(5), 'opggUpdated': m.group(6)}
+        lr = re.search(r'LadderRank\((\d+),', txt)
+        if lr: out['ladderRank'] = lr.group(1)
     for k in ('lp', 'wins', 'losses', 'ladderRank'):
         if out.get(k) is not None:
             try: out[k] = int(out[k])
