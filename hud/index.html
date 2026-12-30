@@ -59,6 +59,7 @@ const REPO='samueldeoliveiramiranda5-sketch/Allchats';
 const FIM=new Date(Q.get('fim')||'2027-01-06T23:59:59-03:00');
 const MODO=(Q.get('wl')||'hoje').toLowerCase(); // hoje | rush
 const META=+(Q.get('meta')||2200);
+const PDL=29; // PDL por vitória enquanto o robô ainda não mediu nas suas partidas
 const POLL=Math.max(45,+Q.get('seg')||90)*1000;
 const $=i=>document.getElementById(i);
 const fmt=n=>Math.round(n).toLocaleString('pt-BR');
@@ -74,7 +75,7 @@ function dias(){
 function main(html){$('main').innerHTML=html}
 
 function render(d){
-  const tier=(d.tier||'').toUpperCase(), lp=+d.lp||0, per=Math.max(8,+d.lpPerWin||20);
+  const tier=(d.tier||'').toUpperCase(), lp=+d.lp||0, per=Math.max(8,+Q.get('pdl')||(d.lpPerWinMedido?+d.lpPerWin:0)||PDL);
   // vitórias e derrotas
   const base=MODO==='rush'?d.start:d.day;
   if(base&&d.wins!=null){

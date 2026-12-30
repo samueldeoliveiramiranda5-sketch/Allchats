@@ -267,7 +267,9 @@ def rodada(st, pegar_corte):
     hist = st.get('history', [])
     if mudou or not hist: hist.append(snap)
     st['history'] = hist[-60:]
-    st['lpPerWin'] = lp_por_vitoria(st['history']) or st.get('lpPerWin') or 18
+    medido = lp_por_vitoria(st['history'])
+    st['lpPerWin'] = medido or int(os.environ.get('PDL_POR_VITORIA', '29'))
+    st['lpPerWinMedido'] = bool(medido)
     st['updated'] = agora().isoformat()
     st['source'] = 'op.gg'
     return mudou
