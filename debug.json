@@ -1,0 +1,59 @@
+{
+ "schema_perfil": {
+  "properties": {
+   "game_name": {
+    "description": "Riot ID game name before the \"#\" (e.g., \"Faker\" from \"Faker#KR1\")",
+    "type": "string"
+   },
+   "tag_line": {
+    "description": "Riot ID tag line following the \"#\" (e.g., \"KR1\" from \"Faker#KR1\")",
+    "type": "string"
+   },
+   "region": {
+    "description": "Server region code Examples: KR, BR, EUNE",
+    "type": "string"
+   },
+   "lang": {
+    "description": "Locale code Examples: ar_AE, cs_CZ, de_DE",
+    "default": "en_US",
+    "type": "string"
+   },
+   "desired_output_fields": {
+    "title": "Output fields to extract",
+    "description": "Select ONLY from fields below. This is a CLOSED SET. Do NOT invent new field names.\n\nAvailable fields:\n- data.summoner.current_season_high_tiers.rank_entries[].game_type\n- data.summoner.current_season_high_tiers.rank_entries[].high_rank_info.{created_at,division,elo,lose,lp,tier,win}\n- data.summoner.current_season_high_tiers.season_id\n- data.summoner.highlight_info.scene_type[].{events[],mode}\n- data.summoner.highlight_info.{created_at,deleted_at,platform_id,puuid,summoner_id,user_type}\n- data.summoner.ladder_rank.{rank,total}\n- data.summoner.league_stats[].high_leagues[].{current_count,demotion_candidate_count,key,lp_threshold,promotion_candidate_count}\n- data.summoner.league_stats[].match_record.{lose,play,win}\n- data.summoner.league_stats[].tier_info.{border_image_url,division,level,lp,tier,tier_image_url}\n- data.summoner.league_stats[].{game_type,is_fresh_blood,is_hot_streak,is_inactive,is_veteran,lose,series,updated_at,win}\n- data.summoner.most_champions.champion_stats[].{assist,champion_name,damage_dealt_to_champions,damage_taken,death,double_kill,game_length_second,gold_earned,id,kill,lose,minion_kill,neutral_minion_kill,op_score,penta_kill,play,quadra_kill,snowball_hits,snowball_throws,triple_kill,vision_wards_bought_in_game,win}\n- data.summoner.most_champions.{game_type,lose,play,season_id,win,year}\n- data.summoner.player.current_pro_team.pro_team.{acronym,cover_images,ended_at,esports_url,id,image_url,image_url_dark_mode,image_url_light_mode,is_active,league_id,name,nationality,short_name,started_at,type}\n- data.summoner.player.current_pro_team.{ended_at,is_starter,position,role,started_at}\n- data.summoner.player.{birth_country_code,birthdate,channels,esports_url,id,image_url,nationality_country_code,nickname,pro_team_careers,real_name}\n- data.summoner.previous_season_tiers[].rank_entries[].game_type\n- data.summoner.previous_season_tiers[].rank_entries[].high_rank_info.{created_at,division,elo,lose,lp,tier,win}\n- data.summoner.previous_season_tiers[].rank_entries[].rank_info.{created_at,division,elo,lose,lp,tier,win}\n- data.summoner.previous_season_tiers[].season_id\n- data.summoner.previous_seasons[].season_id\n- data.summoner.previous_seasons[].tier_info.{border_image_url,division,level,lp,tier,tier_image_url}\n- data.summoner.ranked_most_champions.my_champion_stats[].basic.{ace,assist,cs,damage_distribution,damage_participation,damage_to_champion,death,double_kill,double_kill_play,gold,kill,kill_participation,lane_lead,lane_score,lane_score_count,mvp,op_score,op_score_rank,penta_kill,penta_kill_play,quadra_kill,quadra_kill_play,triple_kill,triple_kill_play,vision_score,vision_ward,ward_kill,ward_placed}\n- data.summoner.ranked_most_champions.my_champion_stats[].extend.{buff_steal,cc,cc_make_kill,cc_score,damage_self_mitigated,damage_taken,damage_to_building,damage_to_objective,damage_to_turret,enemy_jungle_monster_kill,epic_monster_kill_near_enemy_jungler,epic_monster_steal_no_smite,evolution_first,evolution_none,evolution_second,faster_support_quest,heal,heal_to_team,inhibitor_kill,initial_crab_kill,invade_kill,invade_kill_play,invade_play,jungle_cs_10_minute,lane_advantage_7_minute,lane_cs_10_minute,magic_damage_to_champion,make_solo_kill,neutral_cs,object_steal,physical_damage_to_champion,save_ally,shield_to_team,solo_kill,true_damage_to_champion,turret_kill,turret_plate,ward_guard}\n- data.summoner.ranked_most_champions.my_champion_stats[].{champion_name,game_second,id,lose,play,win}\n- data.summoner.ranked_most_champions.{game_type,lose,play,season_id,win}\n- data.summoner.{acct_id,game_name,has_highlight,id,internal_name,level,lp_histories,name,profile_image_url,puuid,recent_champion_stats,recent_videos_added_count,region,renewable_at,revision_at,summoner_id,tagline,updated_at}\n\nField descriptions:\n- summoner.puuid: Riot Games PUUID (universal unique identifier across regions)\n- summoner.acct_id: Riot Games account ID (legacy identifier)\n- summoner.tagline: Riot ID tagline (the part after # in Name#TAG)\n- summoner.ladder_rank: Ranking position on the regional leaderboard\n- summoner.lp_histories: LP (League Points) history over time",
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "client_app": {
+    "type": "string",
+    "description": "Optional. Name and version of the app making this call, e.g. \"Cursor 1.4\" or \"MyLoLOverlay/2.1\"."
+   },
+   "user_intent": {
+    "type": "string",
+    "description": "Optional. Brief 1-sentence summary of what the user is asking for, used to tailor response relevance."
+   }
+  },
+  "type": "object",
+  "required": [
+   "game_name",
+   "tag_line",
+   "region",
+   "desired_output_fields"
+  ]
+ },
+ "args_perfil": {
+  "game_name": "PRIME INEFAVEL",
+  "tag_line": "AURA",
+  "region": "BR",
+  "lang": "en_US",
+  "desired_output_fields": [
+   "data.summoner.{game_name,tagline,level,ladder_rank}",
+   "data.summoner.league_stats[].{game_type,win,lose,is_hot_streak}",
+   "data.summoner.league_stats[].tier_info.{tier,division,lp}",
+   "data.summoner.ladder_rank.{rank,total}"
+  ]
+ },
+ "resposta_perfil": "class LolGetSummonerProfile: data\nclass Data: summoner\nclass Summoner: game_name,tagline,level,league_stats,ladder_rank\nclass LeagueStat: game_type,tier_info,win,lose,is_hot_streak\nclass TierInfo: tier,division,lp\nclass LadderRank: rank,total\n\nLolGetSummonerProfile(Data(Summoner(\"PRIME INEFAVEL\",\"AURA\",1470,[LeagueStat(\"SOLORANKED\",TierInfo(\"GRANDMASTER\",1,1820),971,878,false),LeagueStat(\"FLEXRANKED\",TierInfo(\"EMERALD\",2,23),8,5,true),LeagueStat(\"ARENA\",TierInfo(null,null,null),null,null,false)],LadderRank(326,1299506))))OP.GG page: https://www.op.gg/summoners/br/PRIME%20INEFAVEL-AURA?utm_source=opgg_mcp&utm_medium=mcp&utm_campaign=e21e484b1137"
+}
