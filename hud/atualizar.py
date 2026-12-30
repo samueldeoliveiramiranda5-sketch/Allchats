@@ -43,7 +43,7 @@ class Mcp:
 
 _schema = None
 def opgg_perfil():
-    global _schema
+    global _schema, _tool_renov
     m = Mcp()
     m.call('initialize', {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'hud-inefavel', 'version': '1'}})
     m.call('notifications/initialized', {}, notify=True)
@@ -52,6 +52,10 @@ def opgg_perfil():
         tools = {t['name']: t for t in tl.get('result', {}).get('tools', [])}
         _schema = tools.get('lol_get_summoner_profile', {}).get('inputSchema', {})
         DEBUG['schema_perfil'] = _schema
+        DEBUG['ferramentas'] = sorted(tools)
+        _tool_renov = next((n for n in tools if n.startswith('lol') and 'renew' in n), None)
+    if renovar(m):
+        time.sleep(4)
     args = {}
     props = _schema.get('properties', {})
     for k, p in props.items():
@@ -69,7 +73,7 @@ def opgg_perfil():
         elif 'lang' in kl or 'locale' in kl:
             args[k] = next((e for e in (enum or []) if 'pt' in str(e).lower()), 'en_US')
         elif 'desired_output_fields' in kl:
-            args[k] = ['data.summoner.{game_name,tagline,summoner_id,updated_at,renewable_at,revision_at}',
+            args[k] = ['data.summoner.{game_name,tagline,updated_at,renewable_at,revision_at}',
                        'data.summoner.league_stats[].{game_type,win,lose,updated_at}',
                        'data.summoner.league_stats[].tier_info.{tier,division,lp}',
                        'data.summoner.ladder_rank.{rank,total}']
@@ -104,9 +108,14 @@ def ler_perfil(txt):
         if m:
             out = {'tier': None if m.group(1) == 'null' else m.group(1), 'division': m.group(2), 'lp': m.group(3),
                    'wins': m.group(4), 'losses': m.group(5), 'opggUpdated': m.group(6)}
-        sm = re.search(r'Summoner\("[^"]*","[^"]*","([^"]*)","([^"]*)","([^"]*)","([^"]*)"', txt)
-        if sm:
-            out['summonerId'], out['opggUpdated'], out['renewableAt'], out['revisionAt'] = sm.groups()
+        hdr = re.search(r'class Summoner: ([\w,]+)', txt)
+        vals = re.search(r'Summoner\(((?:"[^"]*"|null|-?\d+)(?:,(?:"[^"]*"|null|-?\d+))*)', txt)
+        if hdr and vals:
+            vv = re.findall(r'"([^"]*)"|(null)|(-?\d+)', vals.group(1))
+            vv = [x[0] or x[2] or None for x in vv]
+            for nome, v in zip(hdr.group(1).split(','), vv):
+                if nome in ('updated_at', 'renewable_at', 'revision_at'):
+                    out[{'updated_at': 'opggUpdated', 'renewable_at': 'renewableAt', 'revision_at': 'revisionAt'}[nome]] = v
         lr = re.search(r'LadderRank\((\d+),', txt)
         if lr: out['ladderRank'] = lr.group(1)
     for k in ('lp', 'wins', 'losses', 'ladderRank'):
@@ -116,28 +125,18 @@ def ler_perfil(txt):
     if out.get('tier'): out['tier'] = str(out['tier']).upper()
     return out if out.get('lp') is not None and out.get('wins') is not None else None
 
-# ---------- pedir pro OP.GG atualizar o perfil (o mesmo que o botão "Atualizar" do site) ----------
+# ---------- pedir pro OP.GG atualizar o perfil pela API da Riot (ferramenta oficial de renovação do MCP) ----------
 RENOVAR_MIN = int(os.environ.get('RENOVAR_MIN', '4'))
 _ult_renov = 0
-def renovar(sid):
+_tool_renov = None
+def renovar(m):
     global _ult_renov
-    if not sid or time.time() - _ult_renov < RENOVAR_MIN * 60: return False
+    if not _tool_renov or time.time() - _ult_renov < RENOVAR_MIN * 60: return False
     _ult_renov = time.time()
-    url = 'https://lol-web-api.op.gg/api/v1.0/internal/bypass/summoners/br/%s/renewal' % sid
-    h = {'Accept': 'application/json', 'Origin': 'https://op.gg', 'Referer': 'https://op.gg/'}
     try:
-        st, hd, txt = http(url, data=b'', headers=h)
-        DEBUG['renovacao'] = '%s %s' % (st, txt[:300])
-        for _ in range(8):
-            try:
-                j = json.loads(txt)
-            except Exception:
-                break
-            if j.get('status') in (200,) or j.get('finish') or 'last_updated_at' in str(j) and j.get('status') != 202:
-                break
-            time.sleep(max(1, min(5, (j.get('delay') or 2000) / 1000)))
-            st, hd, txt = http(url.replace('/renewal', '/renewal-status'), headers=h)
-            DEBUG['renovacao_status'] = '%s %s' % (st, txt[:300])
+        r = m.call('tools/call', {'name': _tool_renov, 'arguments': {'game_name': NOME, 'tag_line': TAG, 'region': 'BR'}})
+        txt = ''.join(c.get('text', '') for c in r.get('result', {}).get('content', [])) or json.dumps(r)
+        DEBUG['renovacao'] = time.strftime('%H:%M:%S ') + txt[:400]
         return True
     except Exception as e:
         DEBUG['renovacao'] = 'erro ' + repr(e)[:300]
@@ -207,9 +206,6 @@ def rodada(st, pegar_corte):
     p = None
     try:
         p = opgg_perfil()
-        if p and renovar(p.get('summonerId')):
-            time.sleep(3)
-            p = opgg_perfil() or p
     except Exception as e: DEBUG['erro_perfil'] = repr(e)
     if os.environ.get('CORTE') == '1' and (pegar_corte or not st.get('cutoffLp')):
         try:
