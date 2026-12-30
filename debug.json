@@ -43,18 +43,48 @@
    "desired_output_fields"
   ]
  },
+ "ferramentas": [
+  "lol_esports_list_schedules",
+  "lol_esports_list_team_standings",
+  "lol_get_champion_analysis",
+  "lol_get_champion_synergies",
+  "lol_get_lane_matchup_guide",
+  "lol_get_pro_player_riot_id",
+  "lol_get_summoner_game_detail",
+  "lol_get_summoner_profile",
+  "lol_list_aram_augments",
+  "lol_list_champion_details",
+  "lol_list_champion_leaderboard",
+  "lol_list_champions",
+  "lol_list_discounted_skins",
+  "lol_list_items",
+  "lol_list_lane_meta_champions",
+  "lol_list_skin_stats_for_champion",
+  "lol_list_summoner_matches",
+  "tft_get_champion_item_build",
+  "tft_get_play_style",
+  "tft_list_augments",
+  "tft_list_champions_for_item",
+  "tft_list_item_combinations",
+  "tft_list_meta_decks",
+  "valorant_list_agent_compositions_for_map",
+  "valorant_list_agent_statistics",
+  "valorant_list_agents",
+  "valorant_list_leaderboard",
+  "valorant_list_maps",
+  "valorant_list_player_matches"
+ ],
  "args_perfil": {
   "game_name": "PRIME INEFAVEL",
   "tag_line": "AURA",
   "region": "BR",
   "lang": "en_US",
   "desired_output_fields": [
-   "data.summoner.{game_name,tagline,summoner_id,updated_at,renewable_at,revision_at}",
+   "data.summoner.{game_name,tagline,updated_at,renewable_at,revision_at}",
    "data.summoner.league_stats[].{game_type,win,lose,updated_at}",
    "data.summoner.league_stats[].tier_info.{tier,division,lp}",
    "data.summoner.ladder_rank.{rank,total}"
   ]
  },
- "resposta_perfil": "class LolGetSummonerProfile: data\nclass Data: summoner\nclass Summoner: summoner_id,game_name,tagline,updated_at,renewable_at,revision_at,league_stats,ladder_rank\nclass LeagueStat: game_type,tier_info,win,lose,updated_at\nclass TierInfo: tier,division,lp\nclass LadderRank: rank,total\n\nLolGetSummonerProfile(Data(Summoner(\"asetDhkcFWlyYAx_-LKNs-eq1hoUAsu2dwUYGRtP979wRw\",\"PRIME INEFAVEL\",\"AURA\",\"2026-12-31T00:19:00+09:00\",\"2026-12-31T00:21:00+09:00\",\"2026-12-30T06:26:28+09:00\",[LeagueStat(\"SOLORANKED\",TierInfo(\"GRANDMASTER\",1,1820),971,878,null),LeagueStat(\"FLEXRANKED\",TierInfo(\"EMERALD\",2,23),8,5,null),LeagueStat(\"ARENA\",TierInfo(null,null,null),null,null,null)],LadderRank(326,1299511))))OP.GG page: https://www.op.gg/summoners/br/PRIME%20INEFAVEL-AURA?utm_source=opgg_mcp&utm_medium=mcp&utm_campaign=e21e484b1137",
- "renovacao": "erro URLError(gaierror(-2, 'Name or service not known'))"
+ "resposta_perfil": "class LolGetSummonerProfile: data\nclass Data: summoner\nclass Summoner: game_name,tagline,updated_at,renewable_at,revision_at,league_stats,ladder_rank\nclass LeagueStat: game_type,tier_info,win,lose,updated_at\nclass TierInfo: tier,division,lp\nclass LadderRank: rank,total\n\nLolGetSummonerProfile(Data(Summoner(\"PRIME INEFAVEL\",\"AURA\",\"2026-12-31T00:19:00+09:00\",\"2026-12-31T00:21:00+09:00\",\"2026-12-30T06:26:28+09:00\",[LeagueStat(\"SOLORANKED\",TierInfo(\"GRANDMASTER\",1,1820),971,878,null),LeagueStat(\"FLEXRANKED\",TierInfo(\"EMERALD\",2,23),8,5,null),LeagueStat(\"ARENA\",TierInfo(null,null,null),null,null,null)],LadderRank(326,1299508))))OP.GG page: https://www.op.gg/summoners/br/PRIME%20INEFAVEL-AURA?utm_source=opgg_mcp&utm_medium=mcp&utm_campaign=e21e484b1137"
 }
