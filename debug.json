@@ -4,10 +4,8 @@
   "renewal": "405a04669583947dc03eb8c7f367adf28c8f714e86"
  },
  "opgg_renovar": [
-  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2026-12-31T10:24:34+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWING\",\"progress\":61,\"delay\":1000,\"lastUpdatedAt\":\"2026-12-31T10:26:45+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWING\",\"progress\":86,\"delay\":1000,\"lastUpdatedAt\":\"2026-12-31T10:26:45+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2026-12-31T10:26:53+09:00\",\"renewableAt\":\"2026-12-31T10:28:53+09:00\"}\n"
+  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2026-12-31T10:29:04+09:00\"}\n",
+  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2026-12-31T10:31:13+09:00\",\"renewableAt\":\"2026-12-31T10:33:14+09:00\"}\n"
  ],
  "schema_perfil": {
   "properties": {
@@ -149,16 +147,16 @@
  "resposta_perfil": "class LolGetSummonerProfile: data\nclass Data: summoner\nclass Summoner: game_name,tagline,updated_at,renewable_at,revision_at,league_stats,ladder_rank\nclass LeagueStat: game_type,tier_info,win,lose,updated_at\nclass TierInfo: tier,division,lp\nclass LadderRank: rank,total\n\nLolGetSummonerProfile(Data(Summoner(\"PRIME INEFAVEL\",\"AURA\",\"2026-12-31T09:37:49+09:00\",\"2026-12-31T09:39:49+09:00\",\"2026-12-31T09:19:40+09:00\",[LeagueStat(\"SOLORANKED\",TierInfo(\"GRANDMASTER\",1,1936),975,878,null),LeagueStat(\"FLEXRANKED\",TierInfo(\"EMERALD\",2,23),8,5,null),LeagueStat(\"ARENA\",TierInfo(null,null,null),null,null,null)],LadderRank(275,1299861))))OP.GG page: https://www.op.gg/summoners/br/PRIME%20INEFAVEL-AURA?utm_source=opgg_mcp&utm_medium=mcp&utm_campaign=e21e484b1137",
  "leaderboard": {
   "tier": "GRANDMASTER",
-  "lp": 1904,
+  "lp": 1872,
   "wins": 975,
-  "losses": 879,
-  "ladderRank": 290
+  "losses": 880,
+  "ladderRank": 299
  },
  "ugg_update": "erro <HTTPError 403: 'Forbidden'>",
  "erro_ugg": "<HTTPError 403: 'Forbidden'>",
  "fonte": "leaderboard",
  "jogos_por_fonte": {
   "perfil": 1853,
-  "leaderboard": 1854
+  "leaderboard": 1855
  }
 }
