@@ -4,8 +4,10 @@
   "renewal": "405a04669583947dc03eb8c7f367adf28c8f714e86"
  },
  "opgg_renovar": [
-  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2026-12-31T10:13:41+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2026-12-31T10:15:51+09:00\",\"renewableAt\":\"2026-12-31T10:17:51+09:00\"}\n"
+  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2026-12-31T10:24:34+09:00\"}\n",
+  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWING\",\"progress\":61,\"delay\":1000,\"lastUpdatedAt\":\"2026-12-31T10:26:45+09:00\"}\n",
+  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWING\",\"progress\":86,\"delay\":1000,\"lastUpdatedAt\":\"2026-12-31T10:26:45+09:00\"}\n",
+  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798675503\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2026-12-31T10:26:53+09:00\",\"renewableAt\":\"2026-12-31T10:28:53+09:00\"}\n"
  ],
  "schema_perfil": {
   "properties": {
