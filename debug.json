@@ -4,8 +4,8 @@
   "renewal": "405a04669583947dc03eb8c7f367adf28c8f714e86"
  },
  "opgg_renovar": [
-  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798722850\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2027-01-01T01:43:17+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798722850\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2027-01-01T01:45:56+09:00\",\"renewableAt\":\"2027-01-01T01:47:56+09:00\"}\n"
+  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798722850\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2027-01-01T01:54:49+09:00\"}\n",
+  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798722850\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2027-01-01T01:57:02+09:00\",\"renewableAt\":\"2027-01-01T01:59:03+09:00\"}\n"
  ],
  "schema_perfil": {
   "properties": {
@@ -144,7 +144,7 @@
    "data.summoner.ladder_rank.{rank,total}"
   ]
  },
- "resposta_perfil": "class LolGetSummonerProfile: data\nclass Data: summoner\nclass Summoner: game_name,tagline,updated_at,renewable_at,revision_at,league_stats,ladder_rank\nclass LeagueStat: game_type,tier_info,win,lose,updated_at\nclass TierInfo: tier,division,lp\nclass LadderRank: rank,total\n\nLolGetSummonerProfile(Data(Summoner(\"PRIME INEFAVEL\",\"AURA\",\"2027-01-01T00:48:38+09:00\",\"2027-01-01T00:50:38+09:00\",\"2026-12-31T23:27:43+09:00\",[LeagueStat(\"SOLORANKED\",TierInfo(\"GRANDMASTER\",1,2017),979,880,null),LeagueStat(\"FLEXRANKED\",TierInfo(\"EMERALD\",2,23),8,5,null),LeagueStat(\"ARENA\",TierInfo(null,null,null),null,null,null)],LadderRank(245,1300939))))OP.GG page: https://www.op.gg/summoners/br/PRIME%20INEFAVEL-AURA?utm_source=opgg_mcp&utm_medium=mcp&utm_campaign=e21e484b1137",
+ "resposta_perfil": "class LolGetSummonerProfile: data\nclass Data: summoner\nclass Summoner: game_name,tagline,updated_at,renewable_at,revision_at,league_stats,ladder_rank\nclass LeagueStat: game_type,tier_info,win,lose,updated_at\nclass TierInfo: tier,division,lp\nclass LadderRank: rank,total\n\nLolGetSummonerProfile(Data(Summoner(\"PRIME INEFAVEL\",\"AURA\",\"2027-01-01T01:48:13+09:00\",\"2027-01-01T01:50:13+09:00\",\"2027-01-01T01:30:58+09:00\",[LeagueStat(\"SOLORANKED\",TierInfo(\"GRANDMASTER\",1,2045),980,880,null),LeagueStat(\"FLEXRANKED\",TierInfo(\"EMERALD\",2,23),8,5,null),LeagueStat(\"ARENA\",TierInfo(null,null,null),null,null,null)],LadderRank(232,1301010))))OP.GG page: https://www.op.gg/summoners/br/PRIME%20INEFAVEL-AURA?utm_source=opgg_mcp&utm_medium=mcp&utm_campaign=e21e484b1137",
  "leaderboard": {
   "tier": "GRANDMASTER",
   "lp": 2045,
@@ -154,9 +154,9 @@
  },
  "ugg_update": "erro <HTTPError 403: 'Forbidden'>",
  "erro_ugg": "<HTTPError 403: 'Forbidden'>",
- "fonte": "leaderboard",
+ "fonte": "perfil",
  "jogos_por_fonte": {
-  "perfil": 1859,
+  "perfil": 1860,
   "leaderboard": 1860
  }
 }
