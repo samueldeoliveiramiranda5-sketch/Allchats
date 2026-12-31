@@ -147,16 +147,16 @@
  "resposta_perfil": "class LolGetSummonerProfile: data\nclass Data: summoner\nclass Summoner: game_name,tagline,updated_at,renewable_at,revision_at,league_stats,ladder_rank\nclass LeagueStat: game_type,tier_info,win,lose,updated_at\nclass TierInfo: tier,division,lp\nclass LadderRank: rank,total\n\nLolGetSummonerProfile(Data(Summoner(\"PRIME INEFAVEL\",\"AURA\",\"2027-01-01T03:50:05+09:00\",\"2027-01-01T03:52:05+09:00\",\"2027-01-01T03:11:19+09:00\",[LeagueStat(\"SOLORANKED\",TierInfo(\"GRANDMASTER\",1,2041),981,881,null),LeagueStat(\"FLEXRANKED\",TierInfo(\"EMERALD\",2,23),8,5,null),LeagueStat(\"ARENA\",TierInfo(null,null,null),null,null,null)],LadderRank(232,1301156))))OP.GG page: https://www.op.gg/summoners/br/PRIME%20INEFAVEL-AURA?utm_source=opgg_mcp&utm_medium=mcp&utm_campaign=e21e484b1137",
  "leaderboard": {
   "tier": "GRANDMASTER",
-  "lp": 2041,
+  "lp": 2009,
   "wins": 981,
-  "losses": 881,
-  "ladderRank": 232
+  "losses": 882,
+  "ladderRank": 246
  },
  "ugg_update": "erro <HTTPError 403: 'Forbidden'>",
  "erro_ugg": "<HTTPError 403: 'Forbidden'>",
- "fonte": "perfil",
+ "fonte": "leaderboard",
  "jogos_por_fonte": {
   "perfil": 1862,
-  "leaderboard": 1862
+  "leaderboard": 1863
  }
 }
