@@ -4,11 +4,7 @@
   "renewal": "405a04669583947dc03eb8c7f367adf28c8f714e86"
  },
  "opgg_renovar": [
-  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798834522\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2027-01-02T05:57:20+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798834522\"}\n1:{\"status\":\"RENEWING\",\"progress\":12,\"delay\":1000,\"lastUpdatedAt\":\"2027-01-02T05:57:20+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798834522\"}\n1:{\"status\":\"RENEWING\",\"progress\":28.999999999999996,\"delay\":1000,\"lastUpdatedAt\":\"2027-01-02T05:59:34+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798834522\"}\n1:{\"status\":\"RENEWING\",\"progress\":45,\"delay\":1000,\"lastUpdatedAt\":\"2027-01-02T05:59:40+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798834522\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2027-01-02T05:59:40+09:00\",\"renewableAt\":\"2027-01-02T06:01:41+09:00\"}\n"
+  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798834522\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2027-01-02T06:08:27+09:00\",\"renewableAt\":\"2027-01-02T06:10:28+09:00\"}\n"
  ],
  "schema_perfil": {
   "properties": {
@@ -147,19 +143,19 @@
    "data.summoner.ladder_rank.{rank,total}"
   ]
  },
- "resposta_perfil": "class LolGetSummonerProfile: data\nclass Data: summoner\nclass Summoner: game_name,tagline,updated_at,renewable_at,revision_at,league_stats,ladder_rank\nclass LeagueStat: game_type,tier_info,win,lose,updated_at\nclass TierInfo: tier,division,lp\nclass LadderRank: rank,total\n\nLolGetSummonerProfile(Data(Summoner(\"PRIME INEFAVEL\",\"AURA\",\"2027-01-02T05:01:44+09:00\",\"2027-01-02T05:03:44+09:00\",\"2027-01-02T04:26:32+09:00\",[LeagueStat(\"SOLORANKED\",TierInfo(\"GRANDMASTER\",1,1977),981,883,null),LeagueStat(\"FLEXRANKED\",TierInfo(\"EMERALD\",2,23),8,5,null),LeagueStat(\"ARENA\",TierInfo(null,null,null),null,null,null)],LadderRank(256,1302885))))OP.GG page: https://www.op.gg/summoners/br/PRIME%20INEFAVEL-AURA?utm_source=opgg_mcp&utm_medium=mcp&utm_campaign=e21e484b1137",
+ "resposta_perfil": "class LolGetSummonerProfile: data\nclass Data: summoner\nclass Summoner: game_name,tagline,updated_at,renewable_at,revision_at,league_stats,ladder_rank\nclass LeagueStat: game_type,tier_info,win,lose,updated_at\nclass TierInfo: tier,division,lp\nclass LadderRank: rank,total\n\nLolGetSummonerProfile(Data(Summoner(\"PRIME INEFAVEL\",\"AURA\",\"2027-01-02T06:01:53+09:00\",\"2027-01-02T06:03:53+09:00\",\"2027-01-02T05:57:08+09:00\",[LeagueStat(\"SOLORANKED\",TierInfo(\"GRANDMASTER\",1,1913),981,885,null),LeagueStat(\"FLEXRANKED\",TierInfo(\"EMERALD\",2,23),8,5,null),LeagueStat(\"ARENA\",TierInfo(null,null,null),null,null,null)],LadderRank(290,1302956))))OP.GG page: https://www.op.gg/summoners/br/PRIME%20INEFAVEL-AURA?utm_source=opgg_mcp&utm_medium=mcp&utm_campaign=e21e484b1137",
  "leaderboard": {
   "tier": "GRANDMASTER",
   "lp": 1913,
   "wins": 981,
   "losses": 885,
-  "ladderRank": 291
+  "ladderRank": 290
  },
  "ugg_update": "erro <HTTPError 403: 'Forbidden'>",
  "erro_ugg": "<HTTPError 403: 'Forbidden'>",
- "fonte": "leaderboard",
+ "fonte": "perfil",
  "jogos_por_fonte": {
-  "perfil": 1864,
+  "perfil": 1866,
   "leaderboard": 1866
  }
 }
