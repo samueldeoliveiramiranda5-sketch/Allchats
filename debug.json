@@ -4,8 +4,8 @@
   "renewal": "405a04669583947dc03eb8c7f367adf28c8f714e86"
  },
  "opgg_renovar": [
-  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798826066\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2027-01-02T04:35:32+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798826066\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2027-01-02T04:37:43+09:00\",\"renewableAt\":\"2027-01-02T04:39:43+09:00\"}\n"
+  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798826066\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2027-01-02T04:46:27+09:00\"}\n",
+  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798826066\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2027-01-02T04:48:37+09:00\",\"renewableAt\":\"2027-01-02T04:50:37+09:00\"}\n"
  ],
  "schema_perfil": {
   "properties": {
@@ -150,7 +150,7 @@
   "lp": 1977,
   "wins": 981,
   "losses": 883,
-  "ladderRank": 256
+  "ladderRank": 257
  },
  "ugg_update": "erro <HTTPError 403: 'Forbidden'>",
  "erro_ugg": "<HTTPError 403: 'Forbidden'>",
