@@ -1,11 +1,11 @@
 {
  "tier": "GRANDMASTER",
  "division": "1",
- "lp": 2009,
+ "lp": 1977,
  "wins": 981,
- "losses": 882,
+ "losses": 883,
  "opggUpdated": "2027-01-02T04:01:22+09:00",
- "ladderRank": 243,
+ "ladderRank": 256,
  "riotId": "PRIME INEFAVEL#AURA",
  "start": {
   "t": "2026-12-30T20:35:26.224124+00:00",
@@ -156,10 +156,17 @@
    "lp": 2009,
    "wins": 981,
    "losses": 882
+  },
+  {
+   "t": "2027-01-01T19:27:57.742412+00:00",
+   "tier": "GRANDMASTER",
+   "lp": 1977,
+   "wins": 981,
+   "losses": 883
   }
  ],
  "lpPerWin": 28.8,
- "updated": "2027-01-01T19:18:11.788094+00:00",
+ "updated": "2027-01-01T19:27:57.742443+00:00",
  "source": "op.gg",
  "summonerId": "AURA",
  "renewableAt": "2027-01-02T04:03:22+09:00",
