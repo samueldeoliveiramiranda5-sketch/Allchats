@@ -4,8 +4,8 @@
   "renewal": "405a04669583947dc03eb8c7f367adf28c8f714e86"
  },
  "opgg_renovar": [
-  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798755940\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2027-01-01T09:59:31+09:00\"}\n",
-  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798755940\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2027-01-01T10:01:42+09:00\",\"renewableAt\":\"2027-01-01T10:03:42+09:00\"}\n"
+  "renewal 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798755940\"}\n1:{\"status\":\"RENEWING\",\"progress\":0,\"delay\":1000,\"lastUpdatedAt\":\"2027-01-01T10:10:26+09:00\"}\n",
+  "status 200 0:{\"a\":\"$@1\",\"f\":\"\",\"b\":\"1798755940\"}\n1:{\"status\":\"RENEWAL_FINISH\",\"lastUpdatedAt\":\"2027-01-01T10:12:37+09:00\",\"renewableAt\":\"2027-01-01T10:14:37+09:00\"}\n"
  ],
  "schema_perfil": {
   "properties": {
