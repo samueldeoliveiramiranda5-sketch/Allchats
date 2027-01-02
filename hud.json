@@ -4,7 +4,7 @@
  "lp": 1877,
  "wins": 982,
  "losses": 887,
- "opggUpdated": "2027-01-02T15:09:10+09:00",
+ "opggUpdated": "2027-01-02T16:09:22+09:00",
  "ladderRank": 303,
  "riotId": "PRIME INEFAVEL#AURA",
  "start": {
@@ -201,10 +201,10 @@
   }
  ],
  "lpPerWin": 28.7,
- "updated": "2027-01-02T06:58:36.744843+00:00",
+ "updated": "2027-01-02T07:09:32.744027+00:00",
  "source": "op.gg",
  "summonerId": "AURA",
- "renewableAt": "2027-01-02T15:11:10+09:00",
+ "renewableAt": "2027-01-02T16:11:22+09:00",
  "revisionAt": "2027-01-02T08:02:46+09:00",
  "lpPerWinMedido": true
 }
